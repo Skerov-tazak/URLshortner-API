@@ -28,7 +28,7 @@ build:
     - "touch application.properties"
     - "mvn $MAVEN_CLI_OPTS -DskipTests=true package -B"
   artifacts:
-    expire_in: 10 days
+    expire_in: 14 days
     paths:
       - urls-api/target/*.jar
 
