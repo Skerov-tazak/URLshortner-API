@@ -13,4 +13,4 @@ spring.security.oauth2.resourceserver.jwt.jwk-set-uri=https://cas.test.uw.edu.pl
 urls.cors.allowed-origins=http://localhost:5000
 urls.swagger.host=http://localhost:5000
 
-#test
+#testtest
