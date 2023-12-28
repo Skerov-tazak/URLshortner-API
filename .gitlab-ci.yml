@@ -60,7 +60,7 @@ deploy-test:
     - echo -e "Host *\nStrictHostKeyChecking no\n" > ~/.ssh/config
     - mkdir -p /tmp/urls-api
   script:
-    - scp -rv target* app@$TEST_VM:/tmp/urls-api/
+    - scp -rv target* app@$TEST_VM:/tmp/urls-api
     - ssh -o StrictHostKeyChecking=no app@$TEST_VM "/opt/url-app/deploy.sh"
 
 deploy-prod:
