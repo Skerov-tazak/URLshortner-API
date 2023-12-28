@@ -23,7 +23,6 @@ build:
   tags:
     - gitlab-runner-mim
   script:
-    - cd urls-api
     # create dummy application.properties for properties-maven-plugin
     - "touch application.properties"
     - "mvn $MAVEN_CLI_OPTS -DskipTests=true package -B"
@@ -42,7 +41,6 @@ test:
     - gitlab-runner-mim
   stage: build
   script:
-    - cd urls-api
     # create dummy application.properties for properties-maven-plugin
     - "touch application.properties"
     - "mvn $MAVEN_CLI_OPTS package -B"
