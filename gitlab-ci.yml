@@ -1,0 +1,114 @@
+image: docker:20.10.12
+
+services:
+  - name: docker:20.10.12-dind
+
+variables:
+  MAVEN_CLI_OPTS: "-Djooq.codegen.skip=true"
+  DOCKER_HOST: tcp://docker:2375/
+  DOCKER_DRIVER: overlay2
+  DOCKER_TLS_CERTDIR: ""
+
+stages:
+  - build
+  - deploy-test
+  - deploy-prod
+build:
+  stage: build
+  when: manual
+  cache:
+    paths:
+      - .m2/repository
+  image: maven:3-openjdk-17
+  tags:
+    - gitlab-runner-mim
+  script:
+    - cd urls-api
+    # create dummy application.properties for properties-maven-plugin
+    - "touch application.properties"
+    - "mvn $MAVEN_CLI_OPTS -DskipTests=true package -B"
+  artifacts:
+    expire_in: 10 days
+    paths:
+      - urls-api/target/*.jar
+
+test:
+  when: manual
+  cache:
+    paths:
+      - .m2/repository
+  image: maven:3-openjdk-17
+  tags:
+    - gitlab-runner-mim
+  stage: build
+  script:
+    - cd urls-api
+    # create dummy application.properties for properties-maven-plugin
+    - "touch application.properties"
+    - "mvn $MAVEN_CLI_OPTS package -B"
+
+deploy-test:
+  stage: deploy-test
+  when: manual
+  tags:
+    - gitlab-runner-mim
+  image: alpine
+  before_script:
+    - apk add openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PK_TEST" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo -e "Host *\nStrictHostKeyChecking no\n" > ~/.ssh/config
+  script:
+    - scp -rv urls-api* app@$TEST_VM:/tmp/
+    - ssh -o StrictHostKeyChecking=no app@$TEST_VM "/opt/url-app/deploy.sh"
+
+deploy-prod:
+  stage: deploy-prod
+  when: manual
+  tags:
+    - gitlab-runner-mim
+  image: alpine
+  before_script:
+    - apk add openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PK_PROD" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo -e "Host *\nStrictHostKeyChecking no\n" > ~/.ssh/config
+  script:
+    - scp -rv urls-api* app@$PROD_VM:/tmp/
+    - ssh -o StrictHostKeyChecking=no app@$PROD_VM "/opt/url-app/deploy.sh"
+
+flush-test-db:
+  stage: deploy-test
+  when: manual
+  tags:
+    - gitlab-runner-mim
+  image: alpine
+  before_script:
+    - apk add openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PK_TEST" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo -e "Host *\nStrictHostKeyChecking no\n" > ~/.ssh/config
+  script:
+    - ssh -o StrictHostKeyChecking=no app@$TEST_VM "/opt/url-app/flush-db.sh"
+
+flush-prod-db:
+  stage: deploy-prod
+  when: manual
+  tags:
+    - gitlab-runner-mim
+  image: alpine
+  before_script:
+    - apk add openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PK_PROD" | tr -d '\r' | ssh-add -
+    - mkdir -p ~/.ssh
+    - chmod 700 ~/.ssh
+    - echo -e "Host *\nStrictHostKeyChecking no\n" > ~/.ssh/config
+  script:
+    - ssh -o StrictHostKeyChecking=no app@$PROD_VM "/opt/url-app/flush-db.sh"
