@@ -1,0 +1,14 @@
+# [Jooq]
+jooq.codegen.skip=true
+
+# [PostgreSQL]
+spring.datasource.url=
+spring.datasource.username=
+spring.datasource.password=
+
+# [CAS]
+spring.security.oauth2.resourceserver.jwt.issuer-uri=https://cas.test.uw.edu.pl/cas/oidc
+spring.security.oauth2.resourceserver.jwt.jwk-set-uri=https://cas.test.uw.edu.pl/cas/oidc/jwks
+
+urls.cors.allowed-origins=http://localhost:5000
+urls.swagger.host=http://localhost:5000
