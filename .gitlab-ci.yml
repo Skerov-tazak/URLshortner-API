@@ -29,7 +29,7 @@ build:
   artifacts:
     expire_in: 14 days
     paths:
-      - urls-api/target/*.jar
+      - target/*.jar
 
 test:
   when: manual
