@@ -77,7 +77,8 @@ deploy-prod:
     - chmod 700 ~/.ssh
     - echo -e "Host *\nStrictHostKeyChecking no\n" > ~/.ssh/config
   script:
-    - scp -rv urls-api* app@$PROD_VM:/tmp/
+    - ssh -o StrictHostKeyChecking=no app@$PROD_VM "mkdir -p /tmp/urls-api"
+    - scp -rv target app@$PROD_VM:/tmp/urls-api
     - ssh -o StrictHostKeyChecking=no app@$PROD_VM "/opt/url-app/deploy.sh"
 
 flush-test-db:
@@ -111,3 +112,4 @@ flush-prod-db:
     - echo -e "Host *\nStrictHostKeyChecking no\n" > ~/.ssh/config
   script:
     - ssh -o StrictHostKeyChecking=no app@$PROD_VM "/opt/url-app/flush-db.sh"
+
