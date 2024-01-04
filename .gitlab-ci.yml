@@ -62,7 +62,7 @@ deploy-test:
     - scp -rv target app@$TEST_VM:/tmp/urls-api
     - ssh -o StrictHostKeyChecking=no app@$TEST_VM "/opt/url-app/deploy.sh"
   rules:
-  - if: '$CI_COMMIT_BRANCH == "master"'
+  - if: '$CI_COMMIT_BRANCH == "main"'
 
 deploy-prod:
   stage: deploy-prod
@@ -82,7 +82,7 @@ deploy-prod:
     - scp -rv target app@$PROD_VM:/tmp/urls-api
     - ssh -o StrictHostKeyChecking=no app@$PROD_VM "/opt/url-app/deploy.sh"
   rules:
-  - if: '$CI_COMMIT_BRANCH == "master"'
+  - if: '$CI_COMMIT_BRANCH == "main"'
 
 flush-test-db:
   stage: deploy-test
