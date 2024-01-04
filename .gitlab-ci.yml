@@ -15,7 +15,6 @@ stages:
   - deploy-prod
 build:
   stage: build
-  when: manual
   cache:
     paths:
       - .m2/repository
@@ -62,6 +61,8 @@ deploy-test:
     - ssh -o StrictHostKeyChecking=no app@$TEST_VM "mkdir -p /tmp/urls-api"
     - scp -rv target app@$TEST_VM:/tmp/urls-api
     - ssh -o StrictHostKeyChecking=no app@$TEST_VM "/opt/url-app/deploy.sh"
+  rules:
+  - if: '$CI_COMMIT_BRANCH == "master"'
 
 deploy-prod:
   stage: deploy-prod
@@ -80,6 +81,8 @@ deploy-prod:
     - ssh -o StrictHostKeyChecking=no app@$PROD_VM "mkdir -p /tmp/urls-api"
     - scp -rv target app@$PROD_VM:/tmp/urls-api
     - ssh -o StrictHostKeyChecking=no app@$PROD_VM "/opt/url-app/deploy.sh"
+  rules:
+  - if: '$CI_COMMIT_BRANCH == "master"'
 
 flush-test-db:
   stage: deploy-test
