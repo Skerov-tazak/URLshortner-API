@@ -1,0 +1,91 @@
+# How to run API on your local machine:
+All steps were tested on Ubuntu 23.10 "Mantic".
+## 1. Set up PostgreSQL:
+
+- If you don't have PostgreSQL installed, you can install it by running:
+```
+sudo apt install postgresql
+```
+- Next, access the default DB called 'template' by using:
+ ```
+sudo -u postgres psql template1
+```
+
+- Now, create a new user and a new database:
+```
+CREATE USER xyz WITH PASSWORD ccc; // Create a user with name xyz and password ccc (you can skip the password part)
+CREATE DATABASE abc WITH OWNER xyz; // Create a DB with name abc with owner xyz 
+```
+
+- After that, you may need to restart the database:
+```
+sudo systemctl restart postgresql.service
+```
+
+## 2. Connect the newly created DB with the Spring:
+- First of all, create a copy of the 'application.properties.example' file, but without the '.example' part.
+- Now, you need to update these three fields inside the application.properties file:
+```
+spring.datasource.url=jdbc:postgresql://localhost:5432/abc // 'abc' is the name of the DB.
+spring.datasource.username=xyz // 'xyz' is the name of the owner.
+spring.datasource.password=ccc // ccc is the password for the owner. If the owner doesn't have a password, leave this field empty.
+```
+
+## 3. Start the API:
+You can start the API in two ways:
+1. Using the terminal:
+```
+mvn spring-boot:run
+```
+2. Using an IDE (e.g., IntelliJ):
+- Navigate to the `UrlsApplication` file located at `src/main/java/io.urls/`.
+- Run the file using the IDE's execution functionality.
+
+## 4. Set up docker for tests (optional):
+- First, you have to set up the docker repository by running:
+```
+# Add Docker's official GPG key:
+sudo apt-get update
+sudo apt-get install ca-certificates curl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+# Add the repository to Apt sources:
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu \
+  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+sudo apt-get update
+```
+
+- Now, install the docker itself:
+```
+sudo apt-get install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+```
+
+- You can check if the installation works properly by running:
+```
+sudo docker run hello-world
+```
+You can find more information about the process here:
+https://docs.docker.com/engine/install/ubuntu/.
+
+Now you should be able to run tests by using:
+```
+./mvnw.sh test
+```
+Or alternatively, you can use your IDE (e.g. Intellij IDEA) and use its functionality to run tests. \
+During this process, you may encounter an issue that your program can't find any appropriate docker.
+One possible solution (which works on Ubuntu) is to allow Docker to run without requiring sudo permissions.
+```
+// Basically, these commands gives a docker the root-permission to create test conatainers.
+sudo groupadd docker
+sudo gpasswd -a $USER docker
+sudo service docker restart
+```
+You can find more information about possible fixes here:\
+https://stackoverflow.com/questions/61108655/test-container-test-cases-are-failing-due-to-could-not-find-a-valid-docker-envi.
+
+
+
