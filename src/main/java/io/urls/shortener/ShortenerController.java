@@ -40,7 +40,7 @@ public class ShortenerController {
 		return builder.toString();
 	}
 
-	@PostMapping("/submit-url")
+	@PostMapping("/link")
 	@Operation(summary = "Submit a URL to the database, and get a short string")
 	public String submitUrl(@RequestParam(value = "url") String url) {
 		synchronized (this) {
