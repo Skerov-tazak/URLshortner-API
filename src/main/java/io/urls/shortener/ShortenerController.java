@@ -2,8 +2,12 @@ package io.urls.shortener;
 
 import java.util.HashMap;
 import java.util.Random;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 
 import io.urls.exception.ResourceNotFoundException;
+
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -23,9 +27,9 @@ public class ShortenerController {
 
 	private HashMap<String, String> dbMockup = new HashMap<>();
 	private static final String shortUrlChars =
-			"ABCDEFGHIJKLMNOPQRSTUVWXYZ" +
-			"abcdefghijklmnopqrstuvwxyz" +
-			"0123456789";
+        "ABCDEFGHIJKLMNOPQRSTUVWXYZ" +
+        "abcdefghijklmnopqrstuvwxyz" +
+        "0123456789";
 
 	private static final int SHORTENED_LENGTH = 5;
 
@@ -54,6 +58,20 @@ public class ShortenerController {
 		}
 	}
 
+	@DeleteMapping("/link")
+	@Operation(summary = "Delete a link from the database by providing its corresponding short link")
+	public ResponseEntity<String> deleteLink(@RequestParam(value = "shortLink") String link) {
+		synchronized (this) {
+			if (dbMockup.containsKey(link)) {
+				dbMockup.remove(link);
+				return new ResponseEntity<>("Link deleted", HttpStatus.OK);
+			}
+			else {
+				return new ResponseEntity<>("Link not found", HttpStatus.NOT_FOUND);
+			}
+        }
+    }
+
 	@GetMapping("/link")
 	@Operation(summary = "Get a url to which user should be redirected, based on a short url.")
 	public String getUrl(@RequestParam(value = "url") String url) {
@@ -65,4 +83,5 @@ public class ShortenerController {
 			return redirectUrl;
 		}
 	}
+    
 }
