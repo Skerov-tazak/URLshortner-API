@@ -6,6 +6,7 @@ package io.urls.model;
 
 import io.urls.model.tables.FlywaySchemaHistory;
 import io.urls.model.tables.Language;
+import io.urls.model.tables.Links;
 
 
 /**
@@ -23,4 +24,9 @@ public class Tables {
      * The table <code>public.language</code>.
      */
     public static final Language LANGUAGE = Language.LANGUAGE;
+
+    /**
+     * The table <code>public.links</code>.
+     */
+    public static final Links LINKS = Links.LINKS;
 }
