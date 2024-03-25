@@ -6,6 +6,7 @@ package io.urls.model;
 
 import io.urls.model.tables.FlywaySchemaHistory;
 import io.urls.model.tables.Language;
+import io.urls.model.tables.Links;
 
 import java.util.Arrays;
 import java.util.List;
@@ -39,6 +40,11 @@ public class Public extends SchemaImpl {
     public final Language LANGUAGE = Language.LANGUAGE;
 
     /**
+     * The table <code>public.links</code>.
+     */
+    public final Links LINKS = Links.LINKS;
+
+    /**
      * No further instances allowed
      */
     private Public() {
@@ -55,7 +61,8 @@ public class Public extends SchemaImpl {
     public final List<Table<?>> getTables() {
         return Arrays.asList(
             FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY,
-            Language.LANGUAGE
+            Language.LANGUAGE,
+            Links.LINKS
         );
     }
 }

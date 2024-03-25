@@ -87,5 +87,18 @@ sudo service docker restart
 You can find more information about possible fixes here:\
 https://stackoverflow.com/questions/61108655/test-container-test-cases-are-failing-due-to-could-not-find-a-valid-docker-envi.
 
+## 5. Generating Jooq code:
 
+- Navigate to 'application.properties' and set:
+```
+jooq.codegen.skip=false
+```
 
+- Use command (In IntelliJ open Maven tool window and find it under 'Execute Maven Goal'):
+```
+mvn spring-boot:run
+```
+- Change 'jooq.codegen.skip' back to 'true':
+```
+jooq.codegen.skip=true
+```
