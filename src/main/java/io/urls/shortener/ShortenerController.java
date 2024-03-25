@@ -3,6 +3,8 @@ package io.urls.shortener;
 import java.util.HashMap;
 import java.util.Random;
 
+import io.urls.exception.ResourceNotFoundException;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,8 +23,8 @@ public class ShortenerController {
 
 	private HashMap<String, String> dbMockup = new HashMap<>();
 	private static final String shortUrlChars =
-			"ABCDEFGHIJKLMNOPQRSTUVWXYZ" + 
-			"abcdefghijklmnopqrstuvwxyz" + 
+			"ABCDEFGHIJKLMNOPQRSTUVWXYZ" +
+			"abcdefghijklmnopqrstuvwxyz" +
 			"0123456789";
 
 	private static final int SHORTENED_LENGTH = 5;
@@ -49,6 +51,18 @@ public class ShortenerController {
 			} while (dbMockup.containsKey(result));
 			dbMockup.put(result, url);
 			return result;
+		}
+	}
+
+	@GetMapping("/link")
+	@Operation(summary = "Get a url to which user should be redirected, based on a short url.")
+	public String getUrl(@RequestParam(value = "url") String url) {
+		synchronized (this) {
+			String redirectUrl = dbMockup.get(url);
+			if (redirectUrl == null) {
+				throw new ResourceNotFoundException("Short url was not found in the database");
+			}
+			return redirectUrl;
 		}
 	}
 }
