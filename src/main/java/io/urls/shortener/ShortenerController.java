@@ -10,6 +10,7 @@ import io.urls.exception.ResourceNotFoundException;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -55,6 +56,29 @@ public class ShortenerController {
 			} while (dbMockup.containsKey(result));
 			dbMockup.put(result, url);
 			return result;
+		}
+	}
+
+	// This function returns true, if we were able to set 'wanted'
+	// as a new shortened link and false otherwise.
+	@PutMapping("/link")
+	@Operation(summary = "Submit a new short string to the db and set it as a new shortened link if possible")
+	public boolean changeUrl(@RequestParam(value = "shortened") String shortened,
+							 @RequestParam(value = "wanted") String wanted) {
+		synchronized (this) {
+			// If user passes the same abbreviation as the previously generated url,
+			// we treat it as it was a valid proposition.
+			if (shortened.equals(wanted)) {
+				return true;
+			} // wanted is a new key that doesn't exist in the db.
+			else if (!dbMockup.containsKey(wanted)) {
+				String url = dbMockup.remove(shortened);
+				dbMockup.put(wanted, url);
+				return true;
+			} // wanted was already used before for a DIFFERENT url.
+			else {
+				return false;
+			}
 		}
 	}
 
