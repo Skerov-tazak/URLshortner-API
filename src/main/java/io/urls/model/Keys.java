@@ -4,9 +4,11 @@
 package io.urls.model;
 
 
+import io.urls.model.tables.Clicks;
 import io.urls.model.tables.FlywaySchemaHistory;
 import io.urls.model.tables.Languages;
 import io.urls.model.tables.Links;
+import io.urls.model.tables.records.ClicksRecord;
 import io.urls.model.tables.records.FlywaySchemaHistoryRecord;
 import io.urls.model.tables.records.LanguagesRecord;
 import io.urls.model.tables.records.LinksRecord;
@@ -28,6 +30,7 @@ public class Keys {
     // UNIQUE and PRIMARY KEY definitions
     // -------------------------------------------------------------------------
 
+    public static final UniqueKey<ClicksRecord> CLICKS_PKEY = Internal.createUniqueKey(Clicks.CLICKS, DSL.name("clicks_pkey"), new TableField[] { Clicks.CLICKS.ID }, true);
     public static final UniqueKey<FlywaySchemaHistoryRecord> FLYWAY_SCHEMA_HISTORY_PK = Internal.createUniqueKey(FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY, DSL.name("flyway_schema_history_pk"), new TableField[] { FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY.INSTALLED_RANK }, true);
     public static final UniqueKey<LanguagesRecord> LANGUAGES_PKEY = Internal.createUniqueKey(Languages.LANGUAGES, DSL.name("languages_pkey"), new TableField[] { Languages.LANGUAGES.CODE }, true);
     public static final UniqueKey<LinksRecord> LINKS_PKEY = Internal.createUniqueKey(Links.LINKS, DSL.name("links_pkey"), new TableField[] { Links.LINKS.ID }, true);

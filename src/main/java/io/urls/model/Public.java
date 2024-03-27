@@ -4,6 +4,7 @@
 package io.urls.model;
 
 
+import io.urls.model.tables.Clicks;
 import io.urls.model.tables.FlywaySchemaHistory;
 import io.urls.model.tables.Languages;
 import io.urls.model.tables.Links;
@@ -28,6 +29,11 @@ public class Public extends SchemaImpl {
      * The reference instance of <code>public</code>
      */
     public static final Public PUBLIC = new Public();
+
+    /**
+     * The table <code>public.clicks</code>.
+     */
+    public final Clicks CLICKS = Clicks.CLICKS;
 
     /**
      * The table <code>public.flyway_schema_history</code>.
@@ -60,6 +66,7 @@ public class Public extends SchemaImpl {
     @Override
     public final List<Table<?>> getTables() {
         return Arrays.asList(
+            Clicks.CLICKS,
             FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY,
             Languages.LANGUAGES,
             Links.LINKS

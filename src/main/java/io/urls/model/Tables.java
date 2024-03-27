@@ -4,6 +4,7 @@
 package io.urls.model;
 
 
+import io.urls.model.tables.Clicks;
 import io.urls.model.tables.FlywaySchemaHistory;
 import io.urls.model.tables.Languages;
 import io.urls.model.tables.Links;
@@ -14,6 +15,11 @@ import io.urls.model.tables.Links;
  */
 @SuppressWarnings({ "all", "unchecked", "rawtypes" })
 public class Tables {
+
+    /**
+     * The table <code>public.clicks</code>.
+     */
+    public static final Clicks CLICKS = Clicks.CLICKS;
 
     /**
      * The table <code>public.flyway_schema_history</code>.
