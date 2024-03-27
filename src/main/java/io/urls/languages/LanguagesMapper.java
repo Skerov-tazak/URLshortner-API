@@ -1,15 +1,15 @@
-package io.urls.language;
+package io.urls.languages;
 
-import io.urls.model.tables.records.LanguageRecord;
+import io.urls.model.tables.records.LanguagesRecord;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-public class LanguageMapper {
+public class LanguagesMapper {
 
-    public Language fromRecord(LanguageRecord record) {
-        return Language
+    public Languages fromRecord(LanguagesRecord record) {
+        return Languages
                 .builder()
                 .code(record.getCode())
                 .build();
