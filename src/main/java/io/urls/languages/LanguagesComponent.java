@@ -1,7 +1,7 @@
-package io.urls.language;
+package io.urls.languages;
 
-import io.urls.model.tables.Language;
-import io.urls.model.tables.records.LanguageRecord;
+import io.urls.model.tables.Languages;
+import io.urls.model.tables.records.LanguagesRecord;
 import java.util.List;
 import java.util.stream.Collectors;
 import lombok.RequiredArgsConstructor;
@@ -10,15 +10,15 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-public class LanguageComponent {
+public class LanguagesComponent {
 
     private final DSLContext create;
 
-    public List<LanguageRecord> listAll() {
+    public List<LanguagesRecord> listAll() {
         return create
-                .selectFrom(Language.LANGUAGE)
+                .selectFrom(Languages.LANGUAGES)
                 .fetch()
-                .sortAsc(Language.LANGUAGE.CODE)
+                .sortAsc(Languages.LANGUAGES.CODE)
                 .stream()
                 .collect(Collectors.toList());
     }

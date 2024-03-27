@@ -1,4 +1,4 @@
-package io.urls.language;
+package io.urls.languages;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -10,18 +10,18 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-@Tag(name = "Language", description = "Handle languages")
+@Tag(name = "Languages", description = "Handle languages")
 @RestController
 @RequiredArgsConstructor
 @SecurityRequirement(name = OpenApiConfig.AUTHORIZATION)
-public class LanguageController {
+public class LanguagesController {
 
-    private final LanguageService languageService;
+    private final LanguagesService languagesService;
 
-    @GetMapping("/language")
-    @Operation(summary = "Language list")
-    public List<Language> queryForLanguage() {
-        return languageService.listAllLanguages();
+    @GetMapping("/languages")
+    @Operation(summary = "Languages list")
+    public List<Languages> queryForLanguages() {
+        return languagesService.listAllLanguages();
     }
 
 }

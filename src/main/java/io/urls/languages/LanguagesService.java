@@ -1,4 +1,4 @@
-package io.urls.language;
+package io.urls.languages;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -10,16 +10,16 @@ import java.util.stream.Collectors;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class LanguageService {
+public class LanguagesService {
 
-    private final LanguageComponent languageComponent;
-    private final LanguageMapper languageMapper;
+    private final LanguagesComponent languagesComponent;
+    private final LanguagesMapper languagesMapper;
 
-    public List<Language> listAllLanguages() {
-        return languageComponent
+    public List<Languages> listAllLanguages() {
+        return languagesComponent
                 .listAll()
                 .stream()
-                .map(languageMapper::fromRecord)
+                .map(languagesMapper::fromRecord)
                 .collect(Collectors.toList());
     }
 

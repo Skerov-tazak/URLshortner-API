@@ -5,10 +5,10 @@ package io.urls.model;
 
 
 import io.urls.model.tables.FlywaySchemaHistory;
-import io.urls.model.tables.Language;
+import io.urls.model.tables.Languages;
 import io.urls.model.tables.Links;
 import io.urls.model.tables.records.FlywaySchemaHistoryRecord;
-import io.urls.model.tables.records.LanguageRecord;
+import io.urls.model.tables.records.LanguagesRecord;
 import io.urls.model.tables.records.LinksRecord;
 
 import org.jooq.TableField;
@@ -29,7 +29,7 @@ public class Keys {
     // -------------------------------------------------------------------------
 
     public static final UniqueKey<FlywaySchemaHistoryRecord> FLYWAY_SCHEMA_HISTORY_PK = Internal.createUniqueKey(FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY, DSL.name("flyway_schema_history_pk"), new TableField[] { FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY.INSTALLED_RANK }, true);
-    public static final UniqueKey<LanguageRecord> LANGUAGE_PKEY = Internal.createUniqueKey(Language.LANGUAGE, DSL.name("language_pkey"), new TableField[] { Language.LANGUAGE.CODE }, true);
+    public static final UniqueKey<LanguagesRecord> LANGUAGES_PKEY = Internal.createUniqueKey(Languages.LANGUAGES, DSL.name("languages_pkey"), new TableField[] { Languages.LANGUAGES.CODE }, true);
     public static final UniqueKey<LinksRecord> LINKS_PKEY = Internal.createUniqueKey(Links.LINKS, DSL.name("links_pkey"), new TableField[] { Links.LINKS.ID }, true);
     public static final UniqueKey<LinksRecord> LINKS_SHORT_URL_KEY = Internal.createUniqueKey(Links.LINKS, DSL.name("links_short_url_key"), new TableField[] { Links.LINKS.SHORT_URL }, true);
 }
