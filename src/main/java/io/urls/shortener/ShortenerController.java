@@ -48,7 +48,9 @@ public class ShortenerController {
 
 	@PostMapping("/link")
 	@Operation(summary = "Submit a URL to the database, and get a short string")
-	public String submitUrl(@RequestParam(value = "url") String url) {
+	public String submitUrl(
+        @RequestParam(value = "url") String url
+    ) {
 		synchronized (this) {
 			Random r = new Random(url.hashCode() + System.nanoTime());
 			String result;
@@ -64,8 +66,10 @@ public class ShortenerController {
 	// as a new shortened link and false otherwise.
 	@PutMapping("/link")
 	@Operation(summary = "Submit a new short string to the db and set it as a new shortened link if possible")
-	public boolean changeUrl(@RequestParam(value = "shortened") String shortened,
-							 @RequestParam(value = "wanted") String wanted) {
+	public boolean changeUrl(
+        @RequestParam(value = "shortened") String shortened,
+		@RequestParam(value = "wanted") String wanted
+    ) {
 		synchronized (this) {
 			// If user passes the same abbreviation as the previously generated url,
 			// we treat it as it was a valid proposition.
@@ -85,7 +89,9 @@ public class ShortenerController {
 
 	@DeleteMapping("/link")
 	@Operation(summary = "Delete a link from the database by providing its corresponding short link")
-	public ResponseEntity<String> deleteLink(@RequestParam(value = "shortLink") String link) {
+	public ResponseEntity<String> deleteLink(
+        @RequestParam(value = "shortLink") String link
+    ) {
 		synchronized (this) {
 			if (dbMockup.containsKey(link)) {
 				dbMockup.remove(link);
@@ -99,7 +105,9 @@ public class ShortenerController {
 
 	@GetMapping("/link")
 	@Operation(summary = "Get a url to which user should be redirected, based on a short url.")
-	public String getUrl(@RequestParam(value = "url") String url) {
+	public String getUrl(
+        @RequestParam(value = "url") String url
+    ) {
 		synchronized (this) {
 			String redirectUrl = dbMockup.get(url);
 			if (redirectUrl == null) {
@@ -108,5 +116,30 @@ public class ShortenerController {
 			return redirectUrl;
 		}
 	}
-    
+
+	// Adds new short link with assigned original url to database if it's possible.
+	// 'url' is an original url, 'shortened' is the short url, 'overwrite' is a flag that allows short url overwriting.
+	// Default 'overwrite' flag's value is false.
+	@PostMapping("/short_link")
+	@Operation(summary = "Submit an original URL and shortened URL to the database with overwrite flag.")
+	public String submitOwnUrl(
+        @RequestParam(value = "url") String url,
+        @RequestParam(value = "shortened") String shortened,
+        @RequestParam(defaultValue = "false") boolean overwrite
+    ) {
+		synchronized (this) {
+			if (dbMockup.containsKey(shortened)){  // 'shortened' exists in database.
+				if (dbMockup.get(shortened).equals(url)){  // 'url' is equal to previous link under 'shortened'
+                    throw new ResourceAlreadyReservedException("Proper url is already assigned to given short link");
+				}
+				else if (!overwrite){  // 'url' isn't equal to previous link and overwrite is disabled.
+                    throw new ResourceAlreadyReservedException("Short link is already assigned to another url. If you want to change it, please enable overwrite");
+				}
+				dbMockup.remove(shortened);  // 'url' isn't equal to previous link but overwrite is enabled.
+			}
+			dbMockup.put(shortened, url);  // Creates new database entry.
+			return "Entry added";
+		}
+	}
+
 }
