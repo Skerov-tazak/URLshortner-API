@@ -1,0 +1,24 @@
+version: '3.8'
+services:
+  db:
+    image: postgres:16-bookworm
+    environment:
+      POSTGRES_DB: URLS
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: mimuw
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    container_name: postgres-mimuw
+  api:
+    container_name: api-mimuw
+    build: .
+    command: mvn spring-boot:run
+    volumes:
+      - ./:/app.local
+    ports:
+      - "5000:5000"
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:

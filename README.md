@@ -102,3 +102,40 @@ mvn spring-boot:run
 ```
 jooq.codegen.skip=true
 ```
+
+# How to run API in a docker container
+## 1. Set Up Docker
+See the setup for Ubuntu described above.
+After successfully instaling Docker, install `docker-compose` with the following command:
+```
+sudo apt install docker-compose
+```
+
+## 2. Download Docker Maven Image
+Download the Docker Maven image:
+```
+sudo docker pull maven
+```
+
+## 3. Run the Container
+To build your image for the first time, run:
+```
+sudo docker-compose up --build
+```
+This command builds and runs the container. The `--build` flag is required only
+for the first build or when you make changes to the `Dockerfile` or
+`docker-compose.yml`.
+
+After the initial build, you can start the container with:
+
+```
+sudo docker-compose up
+```
+And stop it using:
+```
+sudo docker-compose down
+```
+or `Ctrl+C` in the terminal where it's running.
+
+When the container is up, you can go to [http://localhost:5000/](http://localhost:5000/) to check if
+the API is working correctly.
