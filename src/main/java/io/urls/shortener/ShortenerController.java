@@ -2,6 +2,7 @@ package io.urls.shortener;
 
 import java.util.HashMap;
 import java.util.Random;
+import io.urls.exception.ResourceAlreadyReservedException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
@@ -77,7 +78,7 @@ public class ShortenerController {
 				return true;
 			} // wanted was already used before for a DIFFERENT url.
 			else {
-				return false;
+				throw new ResourceAlreadyReservedException("Chosen URL is already reserved");
 			}
 		}
 	}
@@ -91,7 +92,7 @@ public class ShortenerController {
 				return new ResponseEntity<>("Link deleted", HttpStatus.OK);
 			}
 			else {
-				return new ResponseEntity<>("Link not found", HttpStatus.NOT_FOUND);
+				throw new ResourceNotFoundException("Link not found");
 			}
         }
     }
@@ -102,7 +103,7 @@ public class ShortenerController {
 		synchronized (this) {
 			String redirectUrl = dbMockup.get(url);
 			if (redirectUrl == null) {
-				throw new ResourceNotFoundException("Short url was not found in the database");
+				throw new ResourceNotFoundException("Link not found");
 			}
 			return redirectUrl;
 		}
