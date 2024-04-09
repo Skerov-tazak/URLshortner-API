@@ -32,6 +32,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return buildResponseEntity(apiError);
     }
 
+    //Case when link to shorten is not valid url
+    @ExceptionHandler(InvalidRequestParamException.class)
+    protected ResponseEntity<Object> handleInvalidRequestParamException(
+            InvalidRequestParamException ex
+    ) {
+        ApiError apiError = new ApiError(HttpStatusCode.valueOf(400), ex.getLocalizedMessage(), "error occurred");
+        return buildResponseEntity(apiError);
+    }
+
     //Default exception handler.
     @ExceptionHandler({ Exception.class })
     public ResponseEntity<Object> handleAll(Exception ex, WebRequest request) {

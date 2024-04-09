@@ -1,12 +1,17 @@
 package io.urls.shortener;
 
+import java.net.MalformedURLException;
+import java.net.URISyntaxException;
+import java.net.URL;
 import java.util.HashMap;
 import java.util.Random;
-import io.urls.exception.ResourceAlreadyReservedException;
+
+import io.urls.exception.InvalidRequestParamException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 import io.urls.exception.ResourceNotFoundException;
+import io.urls.exception.ResourceAlreadyReservedException;
 
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -46,12 +51,31 @@ public class ShortenerController {
 		return builder.toString();
 	}
 
+	private static boolean isValidUrl(String url) {
+		try {
+			URL tmp = new URL(url);
+			tmp.toURI();
+			// method accepts only http and https urls
+			if (!(tmp.getProtocol().equalsIgnoreCase("http") ||
+					tmp.getProtocol().equalsIgnoreCase("https"))) {
+				return false;
+			}
+		} catch (MalformedURLException | URISyntaxException e) {
+			return false;
+		}
+		return true;
+	}
+
+	// only urls starting with protocol http or https will be accepted
 	@PostMapping("/link")
 	@Operation(summary = "Submit a URL to the database, and get a short string")
 	public String submitUrl(
         @RequestParam(value = "url") String url
     ) {
 		synchronized (this) {
+			if (!isValidUrl(url)) {
+				throw new InvalidRequestParamException("Provided URL is not valid");
+			}
 			Random r = new Random(url.hashCode() + System.nanoTime());
 			String result;
 			do {
