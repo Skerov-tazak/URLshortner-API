@@ -1,0 +1,37 @@
+package io.urls.links;
+
+import io.urls.model.tables.Links;
+import io.urls.model.tables.records.LanguagesRecord;
+import io.urls.model.tables.records.LinksRecord;
+import lombok.RequiredArgsConstructor;
+import org.jooq.DSLContext;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Component
+@RequiredArgsConstructor
+public class LinksComponent {
+    private final DSLContext create;
+
+    public List<LinksRecord> getLongUrlFromShort(String shortUrl) {
+        return create
+                .selectFrom(Links.LINKS)
+                .where(Links.LINKS.SHORT_URL.eq(shortUrl))
+                .fetch()
+                .sortAsc(Links.LINKS.ID)
+                .stream()
+                .collect(Collectors.toList());
+    }
+
+    public List<LinksRecord> getAllLinks() {
+        return create
+                .selectFrom(Links.LINKS)
+                .fetch()
+                .sortAsc(Links.LINKS.ID)
+                .stream()
+                .collect(Collectors.toList());
+    }
+
+}
