@@ -8,10 +8,12 @@ import io.urls.model.tables.Clicks;
 import io.urls.model.tables.FlywaySchemaHistory;
 import io.urls.model.tables.Languages;
 import io.urls.model.tables.Links;
+import io.urls.model.tables.Users;
 import io.urls.model.tables.records.ClicksRecord;
 import io.urls.model.tables.records.FlywaySchemaHistoryRecord;
 import io.urls.model.tables.records.LanguagesRecord;
 import io.urls.model.tables.records.LinksRecord;
+import io.urls.model.tables.records.UsersRecord;
 
 import org.jooq.TableField;
 import org.jooq.UniqueKey;
@@ -35,4 +37,6 @@ public class Keys {
     public static final UniqueKey<LanguagesRecord> LANGUAGES_PKEY = Internal.createUniqueKey(Languages.LANGUAGES, DSL.name("languages_pkey"), new TableField[] { Languages.LANGUAGES.CODE }, true);
     public static final UniqueKey<LinksRecord> LINKS_PKEY = Internal.createUniqueKey(Links.LINKS, DSL.name("links_pkey"), new TableField[] { Links.LINKS.ID }, true);
     public static final UniqueKey<LinksRecord> LINKS_SHORT_URL_KEY = Internal.createUniqueKey(Links.LINKS, DSL.name("links_short_url_key"), new TableField[] { Links.LINKS.SHORT_URL }, true);
+    public static final UniqueKey<UsersRecord> USERS_EMAIL_KEY = Internal.createUniqueKey(Users.USERS, DSL.name("users_email_key"), new TableField[] { Users.USERS.EMAIL }, true);
+    public static final UniqueKey<UsersRecord> USERS_PKEY = Internal.createUniqueKey(Users.USERS, DSL.name("users_pkey"), new TableField[] { Users.USERS.ID }, true);
 }

@@ -8,6 +8,7 @@ import io.urls.model.tables.Clicks;
 import io.urls.model.tables.FlywaySchemaHistory;
 import io.urls.model.tables.Languages;
 import io.urls.model.tables.Links;
+import io.urls.model.tables.Users;
 
 import java.util.Arrays;
 import java.util.List;
@@ -51,6 +52,11 @@ public class Public extends SchemaImpl {
     public final Links LINKS = Links.LINKS;
 
     /**
+     * The table <code>public.users</code>.
+     */
+    public final Users USERS = Users.USERS;
+
+    /**
      * No further instances allowed
      */
     private Public() {
@@ -69,7 +75,8 @@ public class Public extends SchemaImpl {
             Clicks.CLICKS,
             FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY,
             Languages.LANGUAGES,
-            Links.LINKS
+            Links.LINKS,
+            Users.USERS
         );
     }
 }
