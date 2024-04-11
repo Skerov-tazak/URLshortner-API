@@ -8,6 +8,7 @@ import io.urls.model.tables.Clicks;
 import io.urls.model.tables.FlywaySchemaHistory;
 import io.urls.model.tables.Languages;
 import io.urls.model.tables.Links;
+import io.urls.model.tables.Users;
 
 
 /**
@@ -35,4 +36,9 @@ public class Tables {
      * The table <code>public.links</code>.
      */
     public static final Links LINKS = Links.LINKS;
+
+    /**
+     * The table <code>public.users</code>.
+     */
+    public static final Users USERS = Users.USERS;
 }
