@@ -87,7 +87,7 @@ public class ShortenerController {
 	}
 
 	// This function returns true, if we were able to set 'wanted'
-	// as a new shortened link and false otherwise.
+	// as a new shortened link or throws an appropriate exception otherwise.
 	@PutMapping("/link")
 	@Operation(summary = "Submit a new short string to the db and set it as a new shortened link if possible")
 	public boolean changeUrl(
@@ -95,19 +95,26 @@ public class ShortenerController {
 		@RequestParam(value = "wanted") String wanted
     ) {
 		synchronized (this) {
-			// If user passes the same abbreviation as the previously generated url,
-			// we treat it as it was a valid proposition.
+			// Shortened link cannot be changed to itself.
 			if (shortened.equals(wanted)) {
-				return true;
-			} // wanted is a new key that doesn't exist in the db.
-			else if (!dbMockup.containsKey(wanted)) {
-				String url = dbMockup.remove(shortened);
-				dbMockup.put(wanted, url);
-				return true;
-			} // wanted was already used before for a DIFFERENT url.
-			else {
+				throw new InvalidRequestParamException("Cannot change for the same link");
+			}
+
+			// First, we need to ensure that shortened link exists in the db.
+			if (!dbMockup.containsKey(shortened)) {
+				throw new ResourceNotFoundException("Shortened link not found");
+			}
+
+			// wanted was already used before for a DIFFERENT url.
+			if (dbMockup.containsKey(wanted)) {
 				throw new ResourceAlreadyReservedException("Chosen URL is already reserved");
 			}
+
+			// wanted is a new key that doesn't exist in the db.
+			String url = dbMockup.remove(shortened);
+			dbMockup.put(wanted, url);
+
+			return true;
 		}
 	}
 
