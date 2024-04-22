@@ -1,0 +1,2 @@
+ALTER TABLE public.links
+ADD COLUMN user_id INTEGER REFERENCES public.users(id) ON DELETE CASCADE;
