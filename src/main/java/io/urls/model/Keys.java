@@ -15,6 +15,7 @@ import io.urls.model.tables.records.LanguagesRecord;
 import io.urls.model.tables.records.LinksRecord;
 import io.urls.model.tables.records.UsersRecord;
 
+import org.jooq.ForeignKey;
 import org.jooq.TableField;
 import org.jooq.UniqueKey;
 import org.jooq.impl.DSL;
@@ -39,4 +40,10 @@ public class Keys {
     public static final UniqueKey<LinksRecord> LINKS_SHORT_URL_KEY = Internal.createUniqueKey(Links.LINKS, DSL.name("links_short_url_key"), new TableField[] { Links.LINKS.SHORT_URL }, true);
     public static final UniqueKey<UsersRecord> USERS_EMAIL_KEY = Internal.createUniqueKey(Users.USERS, DSL.name("users_email_key"), new TableField[] { Users.USERS.EMAIL }, true);
     public static final UniqueKey<UsersRecord> USERS_PKEY = Internal.createUniqueKey(Users.USERS, DSL.name("users_pkey"), new TableField[] { Users.USERS.ID }, true);
+
+    // -------------------------------------------------------------------------
+    // FOREIGN KEY definitions
+    // -------------------------------------------------------------------------
+
+    public static final ForeignKey<LinksRecord, UsersRecord> LINKS__LINKS_USER_ID_FKEY = Internal.createForeignKey(Links.LINKS, DSL.name("links_user_id_fkey"), new TableField[] { Links.LINKS.USER_ID }, Keys.USERS_PKEY, new TableField[] { Users.USERS.ID }, true);
 }
