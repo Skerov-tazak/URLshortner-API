@@ -6,11 +6,12 @@ spring.datasource.url=jdbc:postgresql://db:5432/URLS
 spring.datasource.username=postgres
 spring.datasource.password=mimuw
 
-# [CAS]
+# [Urls]
+urls.cors.allowed-origins=http://localhost:4200
+urls.swagger.host=http://localhost:5000
+# urls.oauth2.issuers=https://cas.test.uw.edu.pl/cas/oidc,https://accounts.google.com,https://auth0.auth0.com
+
+# [Deprecated soon]
 spring.security.oauth2.resourceserver.jwt.issuer-uri=https://cas.test.uw.edu.pl/cas/oidc
 spring.security.oauth2.resourceserver.jwt.jwk-set-uri=https://cas.test.uw.edu.pl/cas/oidc/jwks
-
-urls.cors.allowed-origins=http://localhost:5000
-urls.swagger.host=http://localhost:5000
-
-#
+# spring.security.oauth2.resourceserver.jwt.issuer-uri=https://accounts.google.com
