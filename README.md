@@ -1,5 +1,6 @@
 # How to run API on your local machine:
 All steps were tested on Ubuntu 23.10 "Mantic".
+
 ## 1. Set up PostgreSQL:
 
 - If you don't have PostgreSQL installed, you can install it by running:
@@ -102,6 +103,23 @@ mvn spring-boot:run
 ```
 jooq.codegen.skip=true
 ```
+
+## 6. API requests:
+
+- For this part you will need to be connected to the university network. 
+One way to do it is to be in the university building connected to university network, ie. eduroam.
+Another way to do it is to use a VPN.
+You can find instructions on how to do it here: https://it.uw.edu.pl/pl/uslugi/UslugiInternetVPN/.
+- Run the frontend JavaScript Angular Server (urls repo). Go to http://localhost:4200/ and log in. You should be given a user token. Copy it.
+- Run the backend Java Spring API (urls-api repo).
+- Most of the API requests need to contain an Authorization header which is of the form "Bearer &lt;token&gt;". For example:
+```
+curl -X 'GET' \
+  'http://localhost:5000/greeting?name=World' \
+  -H 'accept: */*' \
+  -H 'Authorization: Bearer eyJhbGci(...)
+```
+- You can also go to http://localhost:5000/swagger-ui/index.html and use the graphical user interface that helps running api requests; put the "Bearer &lt;token&gt;" first into the Value field in the pop-up under the green Authorize button (just in case: do not enter the quotation marks).
 
 # How to run API in a docker container
 ## 1. Set Up Docker
