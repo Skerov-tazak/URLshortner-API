@@ -14,8 +14,8 @@ sudo -u postgres psql template1
 
 - Now, create a new user and a new database:
 ```
-CREATE USER xyz WITH PASSWORD ccc; // Create a user with name xyz and password ccc (you can skip the password part)
-CREATE DATABASE abc WITH OWNER xyz; // Create a DB with name abc with owner xyz 
+CREATE USER xyz WITH PASSWORD ccc; // Create a user with name xyz and password ccc.
+CREATE DATABASE abc WITH OWNER xyz; // Create a DB with name abc with owner xyz.
 ```
 
 - After that, you may need to restart the database:
@@ -29,7 +29,7 @@ sudo systemctl restart postgresql.service
 ```
 spring.datasource.url=jdbc:postgresql://localhost:5432/abc // 'abc' is the name of the DB.
 spring.datasource.username=xyz // 'xyz' is the name of the owner.
-spring.datasource.password=ccc // ccc is the password for the owner. If the owner doesn't have a password, leave this field empty.
+spring.datasource.password=ccc // ccc is the password for the owner.
 ```
 
 ## 3. Start the API:
