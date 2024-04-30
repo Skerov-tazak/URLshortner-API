@@ -7,6 +7,7 @@ import io.urls.config.OpenApiConfig;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -50,6 +51,12 @@ public class UsersController {
     @Operation(summary = "Retrieve single user data by id")
     public Users retrieveUserById(@PathVariable int id) {
         return usersService.readUserById(id);
+    }
+
+    @PostMapping("/users/register")
+    @Operation(summary = "Insert currently logged user into database")
+    public Users register() {
+        return usersService.insertUser();
     }
 
 }

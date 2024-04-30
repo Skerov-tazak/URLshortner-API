@@ -1,5 +1,8 @@
 package io.urls.users;
 
+import io.urls.exception.ResourceAlreadyReservedException;
+import io.urls.exception.ResourceNotFoundException;
+import io.urls.utils.JwtUtils;
 import org.springframework.stereotype.Service;
 
 import lombok.RequiredArgsConstructor;
@@ -47,6 +50,26 @@ public class UsersService {
 
     public Users readUserById(int id) {
         return usersMapper.fromRecord(usersComponent.readUserById(id));
+    }
+
+    // Inserts a user to db taking data from authorisation token, returns new record
+    public Users insertUser() {
+        try {
+            usersComponent.queryUsersByEmail(JwtUtils.currentEmail());
+            // if this doesn't throw it means we already have a user with this mail
+            throw new ResourceAlreadyReservedException("User already registered");
+        } catch (IndexOutOfBoundsException e) {
+            if (usersComponent.insertUser(
+                    JwtUtils.currentEmail(),
+                    JwtUtils.currentSurname(),
+                    JwtUtils.currentGivenName(),
+                    JwtUtils.currentName(),
+                    JwtUtils.currentPreferredUsername()
+            ) != 1) {
+                throw new ResourceNotFoundException("Couldn't insert user");
+            }
+        }
+        return readUserByEmail(JwtUtils.currentEmail());
     }
 
 }

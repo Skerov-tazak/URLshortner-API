@@ -65,4 +65,16 @@ public class UsersComponent {
                 .get(0);
     }
 
+    public int insertUser(String email, String familyName, String givenName,
+                          String name, String preferredUsername) {
+        return dsl
+                .insertInto(Users.USERS)
+                .set(Users.USERS.EMAIL, email)
+                .set(Users.USERS.FAMILY_NAME, familyName)
+                .set(Users.USERS.GIVEN_NAME, givenName)
+                .set(Users.USERS.NAME, name)
+                .set(Users.USERS.PREFERRED_USERNAME, preferredUsername)
+                .execute();
+    }
+
 }
