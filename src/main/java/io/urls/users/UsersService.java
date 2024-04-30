@@ -54,11 +54,7 @@ public class UsersService {
 
     // Inserts a user to db taking data from authorisation token, returns new record
     public Users insertUser() {
-        try {
-            usersComponent.queryUsersByEmail(JwtUtils.currentEmail());
-            // if this doesn't throw it means we already have a user with this mail
-            throw new ResourceAlreadyReservedException("User already registered");
-        } catch (IndexOutOfBoundsException e) {
+        if (usersComponent.queryUsersByEmail_list(JwtUtils.currentEmail()).isEmpty()) {
             if (usersComponent.insertUser(
                     JwtUtils.currentEmail(),
                     JwtUtils.currentSurname(),
@@ -68,6 +64,9 @@ public class UsersService {
             ) != 1) {
                 throw new ResourceNotFoundException("Couldn't insert user");
             }
+        }
+        else {
+            throw new ResourceAlreadyReservedException("User already registered");
         }
         return readUserByEmail(JwtUtils.currentEmail());
     }

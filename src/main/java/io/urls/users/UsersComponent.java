@@ -35,15 +35,19 @@ public class UsersComponent {
                 .collect(Collectors.toList());
     }
 
-    // Singular return type since email is unique
-    public UsersRecord queryUsersByEmail(String email) {
+    // For the case when we need to check whether user exists
+    public List<UsersRecord> queryUsersByEmail_list(String email) {
         return dsl
                 .selectFrom(Users.USERS)
                 .where(Users.USERS.EMAIL.eq(email))
                 .fetch()
                 .stream()
-                .collect(Collectors.toList())
-                .get(0);
+                .collect(Collectors.toList());
+    }
+
+    // Singular return type since email is unique
+    public UsersRecord queryUsersByEmail(String email) {
+        return queryUsersByEmail_list(email).get(0);
     }
 
     public List<UsersRecord> queryUsersByPreferredUsername(String preferredUsername) {
