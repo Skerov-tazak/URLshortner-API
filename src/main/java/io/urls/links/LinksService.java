@@ -2,6 +2,7 @@ package io.urls.links;
 
 import io.urls.users.UsersService;
 import io.urls.utils.JwtUtils;
+
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -36,6 +37,19 @@ public class LinksService {
                 .collect(Collectors.toList());
     }
 
+    public boolean deleteUserLink(String url) {
+        String email = JwtUtils.currentEmail();
+        int userId;
+        try {
+            userId = usersService.readUserByEmail(email).getId();
+        } catch (IndexOutOfBoundsException e) {
+            // This is thrown when there is no user with the provided email address.
+            return false;
+        }
+
+        return linksComponent.deleteUserLink(url, userId) > 0;
+    }
+    
     public Optional<String> getUserLongUrlFromShort(String shortUrl) {
         String email = JwtUtils.currentEmail();
         int userId;

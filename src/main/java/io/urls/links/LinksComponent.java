@@ -43,4 +43,11 @@ public class LinksComponent {
                 .fetchOptional();
     }
 
+    public int deleteUserLink(String shortUrl, int userId) {
+        return create
+                .deleteFrom(Links.LINKS)
+                .where(Links.LINKS.SHORT_URL.eq(shortUrl))
+                .and(Links.LINKS.USER_ID.eq(userId))
+                .execute();
+    }
 }
