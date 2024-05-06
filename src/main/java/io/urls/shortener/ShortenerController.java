@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -26,7 +27,8 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import io.urls.config.OpenApiConfig;
 import lombok.RequiredArgsConstructor;
 
-@Tag(name = "URL Shortener", description = "Handle URL related requests")
+@Tag(name = "Poc", description = "Proof of concept for handling URL related requests")
+@RequestMapping("/poc")
 @RestController
 @RequiredArgsConstructor
 @SecurityRequirement(name = OpenApiConfig.AUTHORIZATION)
