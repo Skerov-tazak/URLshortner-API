@@ -10,6 +10,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -61,6 +63,17 @@ public class LinksController {
             return new ResponseEntity<>("Link deleted.", HttpStatus.OK);
         } else {
             throw new ResourceNotFoundException("Link not found.");
+        }
+    }
+
+    @PutMapping("/link")
+    @Operation(summary = "Submit a new short string to the db and set it as a new shortened link if possible")
+    public boolean changeUrl(
+            @RequestParam(value = "shortened") String shortened,
+            @RequestParam(value = "wanted") String wanted
+    ) {
+        synchronized (this) {
+            return linksService.changeShortUrl(shortened, wanted);
         }
     }
 }
