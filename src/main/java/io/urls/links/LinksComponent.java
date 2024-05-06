@@ -35,6 +35,15 @@ public class LinksComponent {
                 .collect(Collectors.toList());
     }
 
+    public int putLink(String shortUrl, String longUrl, int userId) {
+        return create
+                .insertInto(Links.LINKS)
+                .set(Links.LINKS.SHORT_URL, shortUrl)
+                .set(Links.LINKS.LONG_URL, longUrl)
+                .set(Links.LINKS.USER_ID, userId)
+                .execute();
+    }
+
     public Optional<LinksRecord> getUserLongUrlFromShort(String shortUrl, int userId) {
         return create
                 .selectFrom(Links.LINKS)

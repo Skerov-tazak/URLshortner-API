@@ -5,12 +5,12 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.urls.config.OpenApiConfig;
 import io.urls.exception.ResourceNotFoundException;
-import io.urls.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -30,8 +30,18 @@ public class LinksController {
         return linksService.getAllLinks();
     }
 
-    @GetMapping("/user_link")
-    @Operation(summary = "Get long url from short url, searching only the user's mappings.")
+    @PostMapping("/link")
+    @Operation(summary = "Submit a URL to the database, and get a short string")
+    public String submitUrl(
+            @RequestParam(value = "url") String url
+    ) {
+        synchronized (this) {
+            return linksService.insertLink(url);
+        }
+    }
+
+    @GetMapping("/link")
+    @Operation(summary = "Get long url from short url, searching only the user's mappings")
     public String getUserLink(
             @RequestParam(value = "url") String url
     ) {
@@ -40,7 +50,7 @@ public class LinksController {
                 .orElseThrow(() -> new ResourceNotFoundException("User link not found."));
     }
 
-    @DeleteMapping("/user_link")
+    @DeleteMapping("/link")
     @Operation(summary = "Delete a logged-in user's link from the database by providing its corresponding short link")
     public ResponseEntity<String> deleteUserLink(
             @RequestParam(value = "url") String url
