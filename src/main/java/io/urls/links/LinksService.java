@@ -6,8 +6,8 @@ import io.urls.exception.ResourceNotFoundException;
 import io.urls.users.UsersComponent;
 import io.urls.utils.JwtUtils;
 import io.urls.users.UsersService;
-import io.urls.utils.JwtUtils;
 
+import io.urls.model.tables.records.LinksRecord;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -27,14 +27,13 @@ public class LinksService {
 
     private final LinksComponent linksComponent;
     private final LinksMapper linksMapper;
+    private final UsersService usersService;
     private final UsersComponent usersComponent;
     private static final String shortUrlChars =
             "ABCDEFGHIJKLMNOPQRSTUVWXYZ" +
             "abcdefghijklmnopqrstuvwxyz" +
             "0123456789";
     private static final int SHORTENED_LENGTH = 5;
-
-    private final UsersService usersService;
 
     public List<Links> getLongUrlFromShort(String shortUrl) {
         return linksComponent
@@ -130,4 +129,54 @@ public class LinksService {
                 .getUserLongUrlFromShort(shortUrl, userId)
                 .map(linksMapper::longUrlFromRecord);
     }
+
+    public boolean changeShortUrl(String shortened, String wanted) {
+        int user;
+        try {
+            user = usersComponent.queryUsersByEmail(
+                    JwtUtils.currentEmail()
+            ).getId();
+        } catch (IndexOutOfBoundsException e) {
+            throw new ResourceNotFoundException("User is not registered");
+        }
+
+        if (shortened.equals(wanted)) {
+            throw new InvalidRequestParamException("Cannot change for the same link");
+        }
+
+        LinksRecord shortenedRecord;
+        try {
+            shortenedRecord = linksComponent.getLinksByUserAndShortUrl(user, shortened);
+        } catch (IndexOutOfBoundsException e) {
+            throw new ResourceNotFoundException("Shortened link not found within user's links");
+        }
+
+        int shortenedId = shortenedRecord.getId();
+        String longUrl = shortenedRecord.getLongUrl();
+
+        if (userHasAShortUrl(user, wanted)) {
+            throw new ResourceAlreadyReservedException("Chosen URL is already reserved by the user");
+        }
+
+        if (linksComponent.deleteLink(shortenedId) != 1) {
+            throw new ResourceNotFoundException("Link could not be deleted");
+        }
+
+        if (linksComponent.putLink(wanted, longUrl, user) != 1) {
+            throw new ResourceAlreadyReservedException("Wanted short url denied when put into db");
+        }
+
+        return true;
+    }
+
+    private boolean userHasAShortUrl(int userId, String shortUrl) {
+        try {
+            linksComponent.getLinksByUserAndShortUrl(userId, shortUrl).getId();
+        } catch (IndexOutOfBoundsException e) {
+            return false;
+        }
+
+        return true;
+    }
+
 }
