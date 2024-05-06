@@ -8,6 +8,7 @@ import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Component
@@ -32,6 +33,14 @@ public class LinksComponent {
                 .sortAsc(Links.LINKS.ID)
                 .stream()
                 .collect(Collectors.toList());
+    }
+
+    public Optional<LinksRecord> getUserLongUrlFromShort(String shortUrl, int userId) {
+        return create
+                .selectFrom(Links.LINKS)
+                .where(Links.LINKS.SHORT_URL.eq(shortUrl))
+                .and(Links.LINKS.USER_ID.eq(userId))
+                .fetchOptional();
     }
 
 }

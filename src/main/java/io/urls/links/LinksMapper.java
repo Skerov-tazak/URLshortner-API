@@ -16,4 +16,8 @@ public class LinksMapper {
                 .createdAt(record.getCreatedAt())
                 .build();
     }
+
+    public String longUrlFromRecord(LinksRecord record) {
+        return record.getLongUrl();
+    }
 }
