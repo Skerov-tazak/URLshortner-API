@@ -13,6 +13,7 @@ public final class JwtUtils {
     private static final String FAMILY_NAME_CLAIM = "family_name";
     private static final String GIVEN_NAME_CLAIM = "given_name";
     private static final String PREFERRED_USERNAME_CLAIM = "preferred_username";
+    private static final String NAME_CLAIM = "name";
     private static final Logger logger = Logger.getGlobal();
 
     private JwtUtils() {}
@@ -49,8 +50,12 @@ public final class JwtUtils {
         return extractClaim(EMAIL_CLAIM);
     }
 
-    public static String currentName() {
+    public static String currentGivenName() {
         return extractClaim(GIVEN_NAME_CLAIM);
+    }
+
+    public static String currentName() {
+        return extractClaim(NAME_CLAIM);
     }
 
     public static String currentSurname() {
@@ -58,6 +63,10 @@ public final class JwtUtils {
     }
 
     public static String currentPreferredUsername() {
-        return extractClaim(PREFERRED_USERNAME_CLAIM);
+        if (extractClaim(PREFERRED_USERNAME_CLAIM) == null) {
+            return extractClaim(EMAIL_CLAIM).substring(0, extractClaim(EMAIL_CLAIM).indexOf("@"));
+        } else {
+            return extractClaim(PREFERRED_USERNAME_CLAIM);
+        }
     }
 }
