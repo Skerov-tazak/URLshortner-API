@@ -43,6 +43,12 @@ public class LinksService {
                 .collect(Collectors.toList());
     }
 
+    public Optional<String> getLongUrlForRedirect(String shortUrl) {
+        return linksComponent
+                .getLongUrlFromShort(shortUrl)
+                .map(linksMapper::longUrlFromRecord);
+    }
+
     public List<Links> getAllLinks() {
         return linksComponent
                 .getAllLinks()

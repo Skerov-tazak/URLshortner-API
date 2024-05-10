@@ -15,16 +15,6 @@ import java.util.stream.Collectors;
 public class LinksComponent {
     private final DSLContext create;
 
-    public List<LinksRecord> getLongUrlFromShort(String shortUrl) {
-        return create
-                .selectFrom(Links.LINKS)
-                .where(Links.LINKS.SHORT_URL.eq(shortUrl))
-                .fetch()
-                .sortAsc(Links.LINKS.ID)
-                .stream()
-                .collect(Collectors.toList());
-    }
-
     public List<LinksRecord> getAllLinks() {
         return create
                 .selectFrom(Links.LINKS)
@@ -32,6 +22,25 @@ public class LinksComponent {
                 .sortAsc(Links.LINKS.ID)
                 .stream()
                 .collect(Collectors.toList());
+    }
+
+    public Optional<LinksRecord> getUserLongUrlFromShort(String shortUrl, int userId) {
+        return create
+                .selectFrom(Links.LINKS)
+                .where(Links.LINKS.SHORT_URL.eq(shortUrl))
+                .and(Links.LINKS.USER_ID.eq(userId))
+                .fetchOptional();
+    }
+
+    public Optional<LinksRecord> getLongUrlFromShort(String shortUrl) {
+        return create
+                .selectFrom(Links.LINKS)
+                .where(Links.LINKS.SHORT_URL.eq(shortUrl))
+                .fetchOptional();
+                // .fetch()
+                // .sortAsc(Links.LINKS.ID)
+                // .stream()
+                // .collect(Collectors.toList());
     }
 
     // Singular return type since one user can't have multiple short urls that are equal to one another
@@ -61,14 +70,6 @@ public class LinksComponent {
                 .set(Links.LINKS.LONG_URL, longUrl)
                 .set(Links.LINKS.USER_ID, userId)
                 .execute();
-    }
-
-    public Optional<LinksRecord> getUserLongUrlFromShort(String shortUrl, int userId) {
-        return create
-                .selectFrom(Links.LINKS)
-                .where(Links.LINKS.SHORT_URL.eq(shortUrl))
-                .and(Links.LINKS.USER_ID.eq(userId))
-                .fetchOptional();
     }
 
     public int deleteUserLink(String shortUrl, int userId) {
