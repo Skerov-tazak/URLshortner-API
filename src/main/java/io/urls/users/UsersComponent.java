@@ -35,15 +35,19 @@ public class UsersComponent {
                 .collect(Collectors.toList());
     }
 
-    // Singular return type since email is unique
-    public UsersRecord queryUsersByEmail(String email) {
+    // For the case when we need to check whether user exists
+    public List<UsersRecord> queryUsersByEmail_list(String email) {
         return dsl
                 .selectFrom(Users.USERS)
                 .where(Users.USERS.EMAIL.eq(email))
                 .fetch()
                 .stream()
-                .collect(Collectors.toList())
-                .get(0);
+                .collect(Collectors.toList());
+    }
+
+    // Singular return type since email is unique
+    public UsersRecord queryUsersByEmail(String email) {
+        return queryUsersByEmail_list(email).get(0);
     }
 
     public List<UsersRecord> queryUsersByPreferredUsername(String preferredUsername) {
@@ -63,6 +67,18 @@ public class UsersComponent {
                 .stream()
                 .collect(Collectors.toList())
                 .get(0);
+    }
+
+    public int insertUser(String email, String familyName, String givenName,
+                          String name, String preferredUsername) {
+        return dsl
+                .insertInto(Users.USERS)
+                .set(Users.USERS.EMAIL, email)
+                .set(Users.USERS.FAMILY_NAME, familyName)
+                .set(Users.USERS.GIVEN_NAME, givenName)
+                .set(Users.USERS.NAME, name)
+                .set(Users.USERS.PREFERRED_USERNAME, preferredUsername)
+                .execute();
     }
 
 }
