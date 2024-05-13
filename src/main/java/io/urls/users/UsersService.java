@@ -52,7 +52,7 @@ public class UsersService {
         return usersMapper.fromRecord(usersComponent.readUserById(id));
     }
 
-    // Inserts a user to db taking data from authorisation token, returns new or existing record
+    // Inserts a user to db taking data from authorisation token, returns new record
     public Users insertUser() {
         if (usersComponent.queryUsersByEmail_list(JwtUtils.currentEmail()).isEmpty()) {
             if (usersComponent.insertUser(
@@ -64,6 +64,9 @@ public class UsersService {
             ) != 1) {
                 throw new ResourceNotFoundException("Couldn't insert user");
             }
+        }
+        else {
+            throw new ResourceAlreadyReservedException("User already registered");
         }
         return readUserByEmail(JwtUtils.currentEmail());
     }
