@@ -53,7 +53,7 @@ public class UsersController {
         return usersService.readUserById(id);
     }
 
-    @PostMapping("/users/register")
+    @PostMapping("/users")
     @Operation(summary = "Insert currently logged user into database")
     public Users register() {
         return usersService.insertUser();

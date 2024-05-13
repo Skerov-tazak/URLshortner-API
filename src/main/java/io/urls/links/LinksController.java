@@ -4,8 +4,16 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.urls.config.OpenApiConfig;
+import io.urls.exception.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -24,4 +32,48 @@ public class LinksController {
         return linksService.getAllLinks();
     }
 
+    @PostMapping("/link")
+    @Operation(summary = "Submit a URL to the database, and get a short string")
+    public String submitUrl(
+            @RequestParam(value = "url") String url
+    ) {
+        synchronized (this) {
+            return linksService.insertLink(url);
+        }
+    }
+
+    @GetMapping("/link")
+    @Operation(summary = "Get long url from short url, searching only the user's mappings")
+    public String getUserLink(
+            @RequestParam(value = "url") String url
+    ) {
+        return linksService
+                .getUserLongUrlFromShort(url)
+                .orElseThrow(() -> new ResourceNotFoundException("User link not found."));
+    }
+
+    @DeleteMapping("/link")
+    @Operation(summary = "Delete a logged-in user's link from the database by providing its corresponding short link")
+    public ResponseEntity<String> deleteUserLink(
+            @RequestParam(value = "url") String url
+    ) {
+        boolean deleted = linksService.deleteUserLink(url);
+
+        if (deleted) {
+            return new ResponseEntity<>("Link deleted.", HttpStatus.OK);
+        } else {
+            throw new ResourceNotFoundException("Link not found.");
+        }
+    }
+
+    @PutMapping("/link")
+    @Operation(summary = "Submit a new short string to the db and set it as a new shortened link if possible")
+    public boolean changeUrl(
+            @RequestParam(value = "shortened") String shortened,
+            @RequestParam(value = "wanted") String wanted
+    ) {
+        synchronized (this) {
+            return linksService.changeShortUrl(shortened, wanted);
+        }
+    }
 }

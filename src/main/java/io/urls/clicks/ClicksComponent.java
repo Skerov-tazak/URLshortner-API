@@ -1,0 +1,26 @@
+package io.urls.clicks;
+
+import io.urls.model.tables.Clicks;
+import io.urls.model.tables.records.ClicksRecord;
+import lombok.RequiredArgsConstructor;
+import org.jooq.DSLContext;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Component
+@RequiredArgsConstructor
+public class ClicksComponent {
+
+    private final DSLContext dslContext;
+
+    public List<ClicksRecord> getAllClicks() {
+        return dslContext
+            .selectFrom(Clicks.CLICKS)
+            .fetch()
+            .sortAsc(Clicks.CLICKS.ID)
+            .stream()
+            .collect(Collectors.toList());
+    }
+}

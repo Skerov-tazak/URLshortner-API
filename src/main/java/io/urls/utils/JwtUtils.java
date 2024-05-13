@@ -63,6 +63,10 @@ public final class JwtUtils {
     }
 
     public static String currentPreferredUsername() {
-        return extractClaim(PREFERRED_USERNAME_CLAIM);
+        if (extractClaim(PREFERRED_USERNAME_CLAIM) == null) {
+            return extractClaim(EMAIL_CLAIM).substring(0, extractClaim(EMAIL_CLAIM).indexOf("@"));
+        } else {
+            return extractClaim(PREFERRED_USERNAME_CLAIM);
+        }
     }
 }
