@@ -90,9 +90,7 @@ public class LinksService {
             throw new ResourceAlreadyReservedException("No free shortcuts");
         int user;
         try {
-            user = usersComponent.queryUsersByEmail(
-                    JwtUtils.currentEmail()
-            ).getId();
+            user = usersService.insertUser().getId();
         } catch (IndexOutOfBoundsException e) {
             throw new ResourceNotFoundException("User is not registered");
         }
