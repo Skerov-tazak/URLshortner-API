@@ -22,8 +22,8 @@ psql template1 postgres
 where Postgres is username provided on installation. Then log in via password provided on installation. 
 - Now, create a new user and a new database:
 ```
-CREATE USER xyz WITH PASSWORD ccc; // Create a user with name xyz and password ccc.
-CREATE DATABASE abc WITH OWNER xyz; // Create a DB with name abc with owner xyz.
+CREATE USER xyz WITH PASSWORD 'ccc'; // Create a user with name xyz and password ccc
+CREATE DATABASE abc WITH OWNER xyz; // Create a DB with name abc with owner xyz 
 ```
 
 - After that, you may need to restart the database:
