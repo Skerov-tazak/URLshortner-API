@@ -35,12 +35,10 @@ public class LinksService {
             "0123456789";
     private static final int SHORTENED_LENGTH = 5;
 
-    public List<Links> getLongUrlFromShort(String shortUrl) {
+    public Optional<String> getLongUrlFromShort(String shortUrl) {
         return linksComponent
                 .getLongUrlFromShort(shortUrl)
-                .stream()
-                .map(linksMapper::fromRecord)
-                .collect(Collectors.toList());
+                .map(linksMapper::longUrlFromRecord);
     }
 
     public List<Links> getAllLinks() {
@@ -77,27 +75,48 @@ public class LinksService {
         return true;
     }
 
-    public String insertLink(String longUrl) {
+    public String insertShortLink(String longUrl, String shortUrl, boolean overwrite) {
         if (!isValidUrl(longUrl)) {
             throw new InvalidRequestParamException("Provided URL is not valid");
         }
+        synchronized (this) {
+            Optional<LinksRecord> record = linksComponent.getLongUrlFromShort(shortUrl);
+            if (record.isPresent()) {
+                String oldUrl = record.get().getLongUrl();
+                if (oldUrl.equals(longUrl)) {  // 'longUrl' is equal to previous link under 'shortUrl'
+                    throw new ResourceAlreadyReservedException(
+                            "Proper url is already assigned to given short link");
+                }
+                else if (!overwrite) {  // 'longUrl' isn't equal to previous link and overwrite is disabled.
+                    throw new ResourceAlreadyReservedException(
+                            "Short link is already assigned to another url. If you want to change it, please enable overwrite");
+                }
+                // 'longUrl' isn't equal to previous link but overwrite is enabled.
+                if (linksComponent.deleteLink(record.get().getId()) != 1)
+                    throw new ResourceNotFoundException("Previous link could not be deleted");
+            }
+            int user;
+            try {
+                user = usersService.insertUser().getId();
+            } catch (IndexOutOfBoundsException e) {
+                throw new ResourceNotFoundException("User is not registered");
+            }
+            if (linksComponent.putLink(shortUrl, longUrl, user) != 1) {
+                throw new ResourceAlreadyReservedException("Short link denied when put into db");
+            }
+            return shortUrl;
+        }
+    }
+
+    public String insertLink(String longUrl) {
         String result;
         Random r = new Random(longUrl.hashCode() + System.nanoTime());
         do {
             result = generateRandomString(r, SHORTENED_LENGTH);
-        } while (!getLongUrlFromShort(result).isEmpty());
+        } while (getLongUrlFromShort(result).isPresent());
         if (result.isEmpty())
             throw new ResourceAlreadyReservedException("No free shortcuts");
-        int user;
-        try {
-            user = usersService.insertUser().getId();
-        } catch (IndexOutOfBoundsException e) {
-            throw new ResourceNotFoundException("User is not registered");
-        }
-        if (linksComponent.putLink(result, longUrl, user) != 1) {
-            throw new ResourceAlreadyReservedException("Short link denied when put into db");
-        }
-        return result;
+        return insertShortLink(longUrl, result, false);
     }
 
     public boolean deleteUserLink(String url) {

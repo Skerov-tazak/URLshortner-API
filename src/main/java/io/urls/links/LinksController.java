@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -75,5 +74,15 @@ public class LinksController {
         synchronized (this) {
             return linksService.changeShortUrl(shortened, wanted);
         }
+    }
+
+    @PostMapping("/short_link")
+    @Operation(summary = "Submit an original URL and shortened URL to the database with overwrite flag.")
+    public String submitOwnUrl(
+            @RequestParam(value = "url") String url,
+            @RequestParam(value = "shortened") String shortened,
+            @RequestParam(defaultValue = "false") boolean overwrite
+    ) {
+        return linksService.insertShortLink(url, shortened, overwrite);
     }
 }
