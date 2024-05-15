@@ -15,14 +15,11 @@ import java.util.stream.Collectors;
 public class LinksComponent {
     private final DSLContext create;
 
-    public List<LinksRecord> getLongUrlFromShort(String shortUrl) {
+    public Optional<LinksRecord> getLongUrlFromShort(String shortUrl) {
         return create
                 .selectFrom(Links.LINKS)
                 .where(Links.LINKS.SHORT_URL.eq(shortUrl))
-                .fetch()
-                .sortAsc(Links.LINKS.ID)
-                .stream()
-                .collect(Collectors.toList());
+                .fetchOptional();
     }
 
     public List<LinksRecord> getAllLinks() {
