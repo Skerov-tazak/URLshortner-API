@@ -23,4 +23,10 @@ public class ClicksController {
     public List<Clicks> getAllClicks() {
         return clicksService.getAllClicks();
     }
+
+    @GetMapping("/clicks/total")
+    @Operation(summary = "Get total click count")
+    public long getTotalClicksCount() {
+        return clicksService.getTotalClicksCount();
+    }
 }

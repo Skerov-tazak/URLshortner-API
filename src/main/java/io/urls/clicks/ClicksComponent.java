@@ -23,4 +23,11 @@ public class ClicksComponent {
             .stream()
             .collect(Collectors.toList());
     }
+
+    public long getTotalClicksCount() {
+        return dslContext
+            .selectCount()
+            .from(Clicks.CLICKS)
+            .fetchOne(0, long.class);
+    }
 }
