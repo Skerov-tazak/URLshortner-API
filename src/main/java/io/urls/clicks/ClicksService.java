@@ -23,4 +23,8 @@ public class ClicksService {
                 .map(clicksMapper::fromRecord)
                 .collect(Collectors.toList());
     }
+
+    public long getTotalClicksCount() {
+        return clicksComponent.getTotalClicksCount();
+    }
 }
