@@ -7,11 +7,19 @@ All steps were tested on Ubuntu 23.10 "Mantic".
 ```
 sudo apt install postgresql
 ```
+
+or on Windows download PostgreSQL from [website](https://www.postgresql.org/download/windows/) (it should be accessible
+via terminal by default).
+
 - Next, access the default DB called 'template' by using:
  ```
 sudo -u postgres psql template1
 ```
-
+or on Windows use
+```
+psql template1 postgres
+```
+where Postgres is username provided on installation. Then log in via password provided on installation. 
 - Now, create a new user and a new database:
 ```
 CREATE USER xyz WITH PASSWORD ccc; // Create a user with name xyz and password ccc.
