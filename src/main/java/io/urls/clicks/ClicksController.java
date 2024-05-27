@@ -29,4 +29,10 @@ public class ClicksController {
     public long getTotalClicksCount() {
         return clicksService.getTotalClicksCount();
     }
+
+    @GetMapping("/clicks/total/public")
+    @Operation(summary = "Get total click count available for unauthenticated users")
+    public long getTotalClicksCountPublic() {
+        return clicksService.getTotalClicksCount();
+    }
 }
