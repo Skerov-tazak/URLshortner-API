@@ -1,0 +1,418 @@
+{
+	"info": {
+		"_postman_id": "87ec7fc1-d14c-48e7-aaeb-6ec4b62601bf",
+		"name": "urls-api",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "28679238"
+	},
+	"item": [
+		{
+			"name": "Greeting",
+			"item": [
+				{
+					"name": "/greeting_user",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/greeting_user",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"greeting_user"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/greeting",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/greeting?Authorization=Bearer {{token}}",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"greeting"
+							],
+							"query": [
+								{
+									"key": "Authorization",
+									"value": "Bearer {{token}}"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								""
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Languages",
+			"item": [
+				{
+					"name": "/languages",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/languages",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"languages"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Users",
+			"item": [
+				{
+					"name": "/get_users",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/users",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/post_users",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/users",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/users/{id}",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/users/1",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"users",
+								"1"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Links",
+			"item": [
+				{
+					"name": "/get_link",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/link?url",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"link"
+							],
+							"query": [
+								{
+									"key": "url",
+									"value": null
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/put_link",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/link?shortened=MyAOW&wanted=testlink123",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"link"
+							],
+							"query": [
+								{
+									"key": "shortened",
+									"value": "MyAOW"
+								},
+								{
+									"key": "wanted",
+									"value": "testlink123"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/post_link",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/link?url=https://mimuw.edu.pl",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"link"
+							],
+							"query": [
+								{
+									"key": "url",
+									"value": "https://mimuw.edu.pl"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/delete_link",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/link?url=testlink123",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"link"
+							],
+							"query": [
+								{
+									"key": "url",
+									"value": "testlink123"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "/short_link",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						]
+					},
+					"response": []
+				},
+				{
+					"name": "/links",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/links",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"links"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Clicks",
+			"item": [
+				{
+					"name": "/clicks",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{token}}",
+								"type": "text"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/clicks",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"clicks"
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"auth": {
+		"type": "inherit"
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "https://urls-api.test.ciuw.pl",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCIsImtpZCI6ImNhcyJ9.eyJqdGkiOiJUR1QtMTI3OTA5LUs4MVNObXptM05EdzN0NG9vLVBGSEFPN3A2VmtFMi0yazR3UVp2QWxBVE1xRzB1NVVxQ0IzRWhOLW5IdGxXbXdCZXctbG9naW51dy1jYXMiLCJpc3MiOiJodHRwczovL2xvZ2luLnV3LmVkdS5wbC9jYXMvb2lkYyIsImF1ZCI6ImlvLWFwcHMtY2l1dy10ZXN0IiwiZXhwIjoxNzE1NzMzNzIwLCJpYXQiOjE3MTU2OTc3MjAsIm5iZiI6MTcxNTY5NzQyMCwic3ViIjoiMTMyYmE2OTEtZGYxNi00NjM5LWJiZTEtZGUwZmU2ZTg3MjE2IiwiY2xpZW50X2lkIjoiaW8tYXBwcy1jaXV3LXRlc3QiLCJhdXRoX3RpbWUiOjE3MTU2OTc3MjAsInN0YXRlIjoiYmpWMk4xQm9aV001UkUxamFrTllSM0pNVEhCWFZHTTViMHBFVjJFMmJWZHJWVWxVY0hwNVprTjRjRUZPIiwibm9uY2UiOiJialYyTjFCb1pXTTVSRTFqYWtOWVIzSk1USEJYVkdNNWIwcEVWMkUyYlZkclZVbFVjSHA1WmtONGNFRk8iLCJhdF9oYXNoIjoiSUJSbGg1RnhxOUlCbVRxMF90ZlZiQSIsImVtYWlsIjoiYnM0NDg1MTNAc3R1ZGVudHMubWltdXcuZWR1LnBsIiwiZmFtaWx5X25hbWUiOiJTem9zdGFraWV3aWN6IiwiZ2l2ZW5fbmFtZSI6IkJhcnRvc3oiLCJuYW1lIjoiQmFydG9zeiBTem9zdGFraWV3aWN6IiwicHJlZmVycmVkX3VzZXJuYW1lIjoiYi5zem9zdGFraWV3In0.bCndYtahlPF_f2z1fBacBHohK97MPSsg586MuY_hF0QXnR3ijv-3wduSJKZtEc137nhEBY1kNP9eV9wdQW4Roprkt19fuD63FacLmcOzA4hDms9rvmsPmVjSaxu8we4hN3fqKCiIkycSVq2BV0vkDyV4qaGPNbo-An4gGF4PerhKaGXowq0CxhJiOa8FWSj3zXQJlPMZP5digxOfF2VuM3qLvx__99E9IOvtFJEhcX6Sx2S7KvMd226yZbCv3uQN9EwRGGWw8bFtNMiifEsyKJSlnaqgcRTw3p1l7niSZFiM-OmiMn0sXGPpjozLgo7D-w6oh8qqlWCGCz9ZccArIA",
+			"type": "string"
+		}
+	]
+}
