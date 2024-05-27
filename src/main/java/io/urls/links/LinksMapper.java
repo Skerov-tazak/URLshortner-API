@@ -8,8 +8,10 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class LinksMapper {
     public Links fromRecord(LinksRecord record) {
+
         return Links
                 .builder()
+                .userId(record.getUserId())
                 .id(record.getId())
                 .longUrl(record.getLongUrl())
                 .shortUrl(record.getShortUrl())
