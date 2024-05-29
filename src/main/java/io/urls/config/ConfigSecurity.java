@@ -43,6 +43,7 @@ public class ConfigSecurity {
                         .requestMatchers("/v3/api-docs/**").permitAll()
                         .requestMatchers("/swagger-ui/**").permitAll()
                         .requestMatchers("/swagger-resources/**").permitAll()
+                        .requestMatchers("/redirect/**").permitAll()
                         .anyRequest().authenticated()
                 );
 
