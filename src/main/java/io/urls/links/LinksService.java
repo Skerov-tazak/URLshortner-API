@@ -147,6 +147,22 @@ public class LinksService {
                 .map(linksMapper::longUrlFromRecord);
     }
 
+    public Optional<List<Links>> getUsersLinks(String email) {
+        int userId;
+        try {
+            userId = usersService.readUserByEmail(email).getId();
+        } catch (IndexOutOfBoundsException e) {
+            // This is thrown when there is no user with the provided email address.
+            return Optional.empty();
+        }
+
+        return Optional.of(linksComponent
+            .getAllUsersLinks(userId)
+            .stream()
+            .map(linksMapper::fromRecord)
+            .collect(Collectors.toList()));
+    }
+
     public boolean changeShortUrl(String shortened, String wanted) {
         int user;
         try {

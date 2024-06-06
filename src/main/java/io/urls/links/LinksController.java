@@ -51,6 +51,16 @@ public class LinksController {
                 .orElseThrow(() -> new ResourceNotFoundException("User link not found."));
     }
 
+    @GetMapping("/users_links")
+    @Operation(summary = "Get long url from short url, searching only the user's mappings")
+    public List<Links> getUsersLinks(
+            @RequestParam(value = "email") String email
+    ) {
+        return linksService
+                .getUsersLinks(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User link not found."));
+    }
+
     @DeleteMapping("/link")
     @Operation(summary = "Delete a logged-in user's link from the database by providing its corresponding short link")
     public ResponseEntity<String> deleteUserLink(
