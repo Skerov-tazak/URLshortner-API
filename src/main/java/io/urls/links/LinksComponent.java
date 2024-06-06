@@ -68,6 +68,14 @@ public class LinksComponent {
                 .fetchOptional();
     }
 
+    public List<LinksRecord> getAllUsersLinks(int userId) {
+        return create
+                .selectFrom(Links.LINKS)
+                .where(Links.LINKS.USER_ID.eq(userId))
+                .stream()
+                .collect(Collectors.toList());
+    }
+
     public int deleteUserLink(String shortUrl, int userId) {
         return create
                 .deleteFrom(Links.LINKS)
