@@ -18,6 +18,7 @@ import java.net.URL;
 import java.util.List;
 import java.util.Random;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Slf4j
@@ -47,6 +48,17 @@ public class LinksService {
                 .stream()
                 .map(linksMapper::fromRecord)
                 .collect(Collectors.toList());
+    }
+
+    // Get links filtered by user's email, url, and shortened url.
+    // You can use '?' and '*' as wildcards for a character and
+    // a string accordingly.
+    public List<Links> getFilteredUserLinks(String url, String shortened) {
+        Pattern urlPattern = getRegexFromWildcard(url == null ? "*" : url);
+        Pattern shortenedPattern =
+                getRegexFromWildcard(shortened == null ? "*" : shortened);
+        // Get a list of all emails that match the email.
+        return getMatchingLinks(urlPattern, shortenedPattern);
     }
 
     private static String generateRandomString(Random random, int len) {
@@ -210,6 +222,28 @@ public class LinksService {
         }
 
         return true;
+    }
+
+    // Get a regex pattern from a string. See getFilteredUserLinks for usage.
+    private static Pattern getRegexFromWildcard(String wildcard) {
+        // TODO create a safer wildcard to regex converter
+        return Pattern.compile(wildcard
+                .replace(".", "\\.")
+                .replace("*", ".*")
+                .replace("?", "."));
+    }
+
+    private
+    List<Links> getMatchingLinks(Pattern urlPattern, Pattern shortenedPattern) {
+        String currentEmail = JwtUtils.currentEmail();
+        return getAllLinks()
+                .stream()
+                .filter(links->usersService.readUserById(links.getUserId())
+                            .getEmail()
+                        .equals(currentEmail))
+                .filter(links->urlPattern.matcher(links.getLongUrl()).matches())
+                .filter(links->shortenedPattern.matcher(links.getShortUrl()).matches())
+                .toList();
     }
 
 }

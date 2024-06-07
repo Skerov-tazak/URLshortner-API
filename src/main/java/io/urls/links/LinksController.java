@@ -31,6 +31,14 @@ public class LinksController {
         return linksService.getAllLinks();
     }
 
+    @GetMapping("/link/filter")
+    @Operation(summary = "Get user's own links with filter")
+    public List<Links> getFilteredUserLinks(
+            @RequestParam(value = "url", required = false) String url,
+            @RequestParam(value = "shortened", required = false) String shortened) {
+        return linksService.getFilteredUserLinks(url, shortened);
+    }
+
     @PostMapping("/link")
     @Operation(summary = "Submit a URL to the database, and get a short string")
     public String submitUrl(
