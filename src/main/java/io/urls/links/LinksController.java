@@ -5,6 +5,7 @@ import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.urls.config.OpenApiConfig;
 import io.urls.exception.ResourceNotFoundException;
+import io.urls.utils.JwtUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -29,6 +30,16 @@ public class LinksController {
     @Operation(summary = "Get all links")
     public List<Links> getAllLinks() {
         return linksService.getAllLinks();
+    }
+
+    /**
+     * @return links of the user based on the current token
+     */
+    @GetMapping("/current_user_links")
+    @Operation(summary = "Get all links of the current user")
+    public List<Links> getCurrentUserLinks() {
+        String email = JwtUtils.currentEmail();
+        return getUsersLinks(email);
     }
 
     @GetMapping("/link/filter")
