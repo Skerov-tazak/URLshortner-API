@@ -103,4 +103,11 @@ public class LinksController {
     ) {
         return linksService.insertShortLink(url, shortened, overwrite);
     }
+
+    @DeleteMapping("/cleanup_links")
+    @Operation(summary = "Delete a logged-in user's links with zero clicks.")
+    public ResponseEntity<Integer> cleanupLinks() {
+        int count = linksService.cleanupLinks();
+        return new ResponseEntity<>(count, HttpStatus.OK);
+    }
 }

@@ -214,6 +214,10 @@ public class LinksService {
         return true;
     }
 
+    public int cleanupLinks() {
+        return linksComponent.deleteUserLinksWithZeroClicks(usersService.readUserByEmail(JwtUtils.currentEmail()).getId());
+    }
+
     private boolean userHasAShortUrl(int userId, String shortUrl) {
         try {
             linksComponent.getLinksByUserAndShortUrl(userId, shortUrl).getId();

@@ -1,6 +1,7 @@
 package io.urls.links;
 
 import io.urls.model.tables.Links;
+import io.urls.model.tables.Clicks;
 import io.urls.model.tables.records.LinksRecord;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
@@ -80,6 +81,18 @@ public class LinksComponent {
         return create
                 .deleteFrom(Links.LINKS)
                 .where(Links.LINKS.SHORT_URL.eq(shortUrl))
+                .and(Links.LINKS.USER_ID.eq(userId))
+                .execute();
+    }
+
+    public int deleteUserLinksWithZeroClicks(int userId) {
+        return create
+                .deleteFrom(Links.LINKS)
+                .whereNotExists(
+                    create.selectFrom(Clicks.CLICKS)
+                        .where(Clicks.CLICKS.SHORT_URL.eq(Links.LINKS.SHORT_URL)
+                    )
+                )
                 .and(Links.LINKS.USER_ID.eq(userId))
                 .execute();
     }
