@@ -143,6 +143,16 @@ public class LinksService {
 
         return linksComponent.deleteUserLink(url, userId) > 0;
     }
+
+    public Optional<String> getUserShortUrlFromLong(String longUrl) {
+        String email = JwtUtils.currentEmail();
+        int userId;
+        userId = usersService.readUserByEmail(email).getId();
+
+        return linksComponent
+                .getUserShortUrlFromLong(longUrl, userId)
+                .map(linksMapper::shortUrlFromRecord);
+    }
     
     public Optional<String> getUserLongUrlFromShort(String shortUrl) {
         String email = JwtUtils.currentEmail();

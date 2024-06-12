@@ -56,7 +56,8 @@ public class LinksController {
             @RequestParam(value = "url") String url
     ) {
         synchronized (this) {
-            return linksService.insertLink(url);
+            return linksService.getUserShortUrlFromLong(url)
+                    .orElseGet(() -> linksService.insertLink(url));
         }
     }
 

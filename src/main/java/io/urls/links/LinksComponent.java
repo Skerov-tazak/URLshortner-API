@@ -69,6 +69,15 @@ public class LinksComponent {
                 .fetchOptional();
     }
 
+    public Optional<LinksRecord> getUserShortUrlFromLong(String longUrl, int userId) {
+        return create
+                .selectFrom(Links.LINKS)
+                .where(Links.LINKS.LONG_URL.eq(longUrl))
+                .and(Links.LINKS.USER_ID.eq(userId))
+                .limit(1)
+                .fetchOptional();
+    }
+
     public List<LinksRecord> getAllUsersLinks(int userId) {
         return create
                 .selectFrom(Links.LINKS)
