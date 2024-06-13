@@ -27,4 +27,12 @@ public class ClicksService {
     public long getTotalClicksCount() {
         return clicksComponent.getTotalClicksCount();
     }
+
+    public List<Clicks> getClicksByShortUrl(String shortUrl) {
+        return clicksComponent
+                .getClicksByShortUrl(shortUrl)
+                .stream()
+                .map(clicksMapper::fromRecord)
+                .collect(Collectors.toList());
+    }
 }
