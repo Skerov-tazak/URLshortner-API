@@ -1,15 +1,17 @@
 package io.urls.clicks;
 
+import java.util.List;
+import java.util.Map;
+
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import io.urls.config.OpenApiConfig;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RequestParam;
-
-import java.util.List;
 
 @Tag(name = "Clicks", description = "Handle clicks")
 @RestController
@@ -36,4 +38,13 @@ public class ClicksController {
     public long getTotalClicksCountPublic() {
         return clicksService.getTotalClicksCount();
     }
+
+    @GetMapping("/clicks/total/activity")
+    @Operation(summary = "Get total clicks count for every of last 24 hours, or the same thing only for given shortUrl")
+    public Map<Integer, Integer> getLastDayActivity(
+        @RequestParam(value = "shortUrl", required = false) String shortUrl 
+    ) {
+        return clicksService.getLastDayActivity(shortUrl);
+    }
+    
 }

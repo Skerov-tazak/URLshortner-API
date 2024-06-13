@@ -1,12 +1,17 @@
 package io.urls.clicks;
 
+import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
+
+import org.springframework.stereotype.Service;
+
 import io.urls.model.tables.records.ClicksRecord;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -27,6 +32,33 @@ public class ClicksService {
     public long getTotalClicksCount() {
         return clicksComponent.getTotalClicksCount();
     }
+    
+    public Map<Integer, Integer> getLastDayActivity(String shortUrl) {
+        List<ClicksRecord> allClicks = clicksComponent.getAllClicks();
+
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime twentyFourHoursAgo = now.minusHours(24);
+
+        Map<Integer, Integer> clicksCount = new HashMap<>();
+
+        for (int i = 0; i < 24; i++) {
+            clicksCount.put(i, 0); 
+        }
+
+        for (ClicksRecord record : allClicks) {
+            LocalDateTime clickTime = record.getClickedAt();
+            String clickShortUrl = record.getShortUrl();
+
+            if (shortUrl == null || Objects.equals(clickShortUrl, shortUrl)) {
+                if (clickTime.isAfter(twentyFourHoursAgo) && clickTime.isBefore(now)) {
+                    int hour = clickTime.getHour();
+                    clicksCount.put(hour, clicksCount.getOrDefault(hour, 0) + 1);
+                }
+            }
+        }
+
+        return clicksCount;
+    }
 
     public List<Clicks> getClicksByShortUrl(String shortUrl) {
         return clicksComponent
@@ -35,4 +67,5 @@ public class ClicksService {
                 .map(clicksMapper::fromRecord)
                 .collect(Collectors.toList());
     }
+
 }
