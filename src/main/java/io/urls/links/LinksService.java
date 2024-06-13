@@ -1,25 +1,31 @@
 package io.urls.links;
 
-import io.urls.exception.InvalidRequestParamException;
-import io.urls.exception.ResourceAlreadyReservedException;
-import io.urls.exception.ResourceNotFoundException;
-import io.urls.users.UsersComponent;
-import io.urls.utils.JwtUtils;
-import io.urls.users.UsersService;
-
-import io.urls.model.tables.records.LinksRecord;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
-
 import java.net.MalformedURLException;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
-import java.util.Random;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Random;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+
+import org.flywaydb.core.internal.util.Pair;
+import org.springframework.stereotype.Service;
+
+import io.urls.clicks.Clicks;
+import io.urls.clicks.ClicksService;
+import io.urls.exception.InvalidRequestParamException;
+import io.urls.exception.ResourceAlreadyReservedException;
+import io.urls.exception.ResourceNotFoundException;
+import io.urls.model.tables.records.LinksRecord;
+import io.urls.users.UsersComponent;
+import io.urls.users.UsersService;
+import io.urls.utils.JwtUtils;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Service
@@ -30,6 +36,7 @@ public class LinksService {
     private final LinksMapper linksMapper;
     private final UsersService usersService;
     private final UsersComponent usersComponent;
+    private final ClicksService clicksService;
     private static final String shortUrlChars =
             "ABCDEFGHIJKLMNOPQRSTUVWXYZ" +
             "abcdefghijklmnopqrstuvwxyz" +
@@ -238,6 +245,32 @@ public class LinksService {
         return true;
     }
 
+    public Optional<Map<String, Pair<Links, List<Clicks>>>> getUsersLinksAndClicks() {
+        String email = JwtUtils.currentEmail();
+        int userId;
+        try {
+            userId = usersService.readUserByEmail(email).getId();
+        } catch (IndexOutOfBoundsException e) {
+            // This is thrown when there is no user with the provided email address.
+            return Optional.empty();
+        }
+
+        List<Links> userLinks = getUsersLinks(email).get();
+        List<String> shortUrls = linksComponent
+                .getAllUsersLinks(userId)
+                .stream()
+                .map(linksMapper::shortUrlFromRecord)
+                .collect(Collectors.toList());
+
+        Map<String, Pair<Links, List<Clicks>>> linksAndClicks = new HashMap<>();
+        for (int i = 0; i < userLinks.size(); i++) {
+            List<Clicks> clicks = clicksService.getClicksByShortUrl(shortUrls.get(i));
+            linksAndClicks.put(shortUrls.get(i), Pair.of(userLinks.get(i), clicks));
+        }
+
+        return Optional.of(linksAndClicks);
+    }
+    
     // Get a regex pattern from a string. See getFilteredUserLinks for usage.
     private static Pattern getRegexFromWildcard(String wildcard) {
         // TODO create a safer wildcard to regex converter

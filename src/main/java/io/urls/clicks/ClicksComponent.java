@@ -30,4 +30,14 @@ public class ClicksComponent {
             .from(Clicks.CLICKS)
             .fetchOne(0, long.class);
     }
+
+    public List<ClicksRecord> getClicksByShortUrl(String shortUrl) {
+        return dslContext
+            .selectFrom(Clicks.CLICKS)
+            .where(Clicks.CLICKS.SHORT_URL.eq(shortUrl))
+            .fetch()
+            .sortAsc(Clicks.CLICKS.ID)
+            .stream()
+            .collect(Collectors.toList());
+    }
 }

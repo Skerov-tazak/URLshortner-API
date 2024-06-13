@@ -23,5 +23,7 @@ public class LinksMapper {
         return record.getLongUrl();
     }
 
-    public String shortUrlFromRecord(LinksRecord record) {return record.getShortUrl();}
+    public String shortUrlFromRecord(LinksRecord record) {
+        return record.getShortUrl();
+    }
 }

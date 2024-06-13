@@ -1,22 +1,27 @@
 package io.urls.links;
 
+import java.util.List;
+import java.util.Map;
+
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import io.urls.config.OpenApiConfig;
-import io.urls.exception.ResourceNotFoundException;
-import io.urls.utils.JwtUtils;
 import lombok.RequiredArgsConstructor;
+
+import org.flywaydb.core.internal.util.Pair;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.List;
+import io.urls.config.OpenApiConfig;
+import io.urls.exception.ResourceNotFoundException;
+import io.urls.utils.JwtUtils;
+import io.urls.clicks.Clicks;
 
 @Tag(name = "Links", description = "Handle links")
 @RestController
@@ -116,10 +121,19 @@ public class LinksController {
         return linksService.insertShortLink(url, shortened, overwrite);
     }
 
+    @GetMapping("/users_links/clicks")
+    @Operation(summary = "Get all links and their clicks for a user")
+    public Map<String, Pair<Links, List<Clicks>>> getAllLinksAndClicksForUser() {
+        return linksService
+                .getUsersLinksAndClicks()
+                .orElseThrow(() -> new ResourceNotFoundException("User link not found."));
+    }
+
     @DeleteMapping("/cleanup_links")
     @Operation(summary = "Delete a logged-in user's links with zero clicks.")
     public ResponseEntity<Integer> cleanupLinks() {
         int count = linksService.cleanupLinks();
         return new ResponseEntity<>(count, HttpStatus.OK);
     }
+
 }
