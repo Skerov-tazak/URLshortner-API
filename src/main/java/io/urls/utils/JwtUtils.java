@@ -51,15 +51,30 @@ public final class JwtUtils {
     }
 
     public static String currentGivenName() {
-        return extractClaim(GIVEN_NAME_CLAIM);
+        if (extractClaim(GIVEN_NAME_CLAIM) == null) {
+            return "";
+        }
+        else {
+            return extractClaim(GIVEN_NAME_CLAIM);
+        }
     }
 
     public static String currentName() {
-        return extractClaim(NAME_CLAIM);
+        if (extractClaim(NAME_CLAIM) == null) {
+            return "";
+        }
+        else {
+            return extractClaim(NAME_CLAIM);
+        }
     }
 
     public static String currentSurname() {
-        return extractClaim(FAMILY_NAME_CLAIM);
+        if (extractClaim(FAMILY_NAME_CLAIM) == null) {
+            return "";
+        }
+        else {
+            return extractClaim(FAMILY_NAME_CLAIM);
+        }
     }
 
     public static String currentPreferredUsername() {
