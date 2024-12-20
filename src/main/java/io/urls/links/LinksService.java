@@ -152,9 +152,15 @@ public class LinksService {
     }
 
     public Optional<String> getUserShortUrlFromLong(String longUrl) {
-        String email = JwtUtils.currentEmail();
+        // String email = JwtUtils.currentEmail();
         int userId;
-        userId = usersService.readUserByEmail(email).getId();
+        try {
+            // userId = usersService.readUserByEmail(email).getId();
+            userId = usersService.insertUser().getId();
+        } catch (IndexOutOfBoundsException e) {
+            // This is thrown when there is no user with the provided email address.
+            return Optional.empty();
+        }
 
         return linksComponent
                 .getUserShortUrlFromLong(longUrl, userId)
