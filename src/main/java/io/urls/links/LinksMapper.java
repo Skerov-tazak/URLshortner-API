@@ -1,6 +1,6 @@
 package io.urls.links;
 
-import io.urls.links.user_summary.LinkForSummary;
+import io.urls.links.user.summary.LinkForSummary;
 import io.urls.model.tables.records.LinksRecord;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

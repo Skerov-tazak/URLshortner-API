@@ -1,4 +1,4 @@
-package io.urls.links.user_summary;
+package io.urls.links.user.summary;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Builder;

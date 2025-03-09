@@ -7,7 +7,7 @@ import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
-import io.urls.links.user_summary.UserLinksSummary;
+import io.urls.links.user.summary.UserLinksSummary;
 import org.flywaydb.core.internal.util.Pair;
 import org.springframework.stereotype.Service;
 
@@ -20,7 +20,6 @@ import io.urls.model.tables.records.LinksRecord;
 import io.urls.users.UsersComponent;
 import io.urls.users.UsersService;
 import io.urls.utils.JwtUtils;
-import io.urls.links.user_summary.UserLinksSummary;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 

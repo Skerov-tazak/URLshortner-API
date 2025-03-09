@@ -6,7 +6,7 @@ import java.util.Map;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import io.urls.links.user_summary.UserLinksSummary;
+import io.urls.links.user.summary.UserLinksSummary;
 import lombok.RequiredArgsConstructor;
 
 import org.flywaydb.core.internal.util.Pair;
