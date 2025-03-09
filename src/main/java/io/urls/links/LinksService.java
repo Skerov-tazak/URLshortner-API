@@ -196,7 +196,21 @@ public class LinksService {
     }
 
     public Optional<UserLinksSummary> getUsersLinksSummary(String email) {
-        return Optional.empty();
+        int userId;
+        try {
+            userId = usersService.readUserByEmail(email).getId();
+        } catch (IndexOutOfBoundsException e) {
+            // This is thrown when there is no user with the provided email address.
+            return Optional.empty();
+        }
+
+        var links = linksComponent
+                .getAllUsersLinks(userId)
+                .stream()
+                .map(linksMapper::fromRecordForSummary)
+                .collect(Collectors.toList());
+        var summary = new UserLinksSummary(userId, links);
+        return Optional.of(summary);
     }
 
     public boolean changeShortUrl(String shortened, String wanted) {

@@ -1,5 +1,6 @@
 package io.urls.links;
 
+import io.urls.links.user_summary.LinkForSummary;
 import io.urls.model.tables.records.LinksRecord;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -17,6 +18,14 @@ public class LinksMapper {
                 .shortUrl(record.getShortUrl())
                 .createdAt(record.getCreatedAt())
                 .build();
+    }
+
+    public LinkForSummary fromRecordForSummary(LinksRecord record) {
+        return new LinkForSummary(
+                record.getId(),
+                record.getShortUrl(),
+                record.getLongUrl()
+        );
     }
 
     public String longUrlFromRecord(LinksRecord record) {
