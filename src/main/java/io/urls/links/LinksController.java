@@ -6,6 +6,7 @@ import java.util.Map;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import io.urls.links.user_summary.UserLinksSummary;
 import lombok.RequiredArgsConstructor;
 
 import org.flywaydb.core.internal.util.Pair;
@@ -45,6 +46,17 @@ public class LinksController {
     public List<Links> getCurrentUserLinks() {
         String email = JwtUtils.currentEmail();
         return getUsersLinks(email);
+    }
+
+    /**
+     * @return links of the user based on the current token
+     */
+    @GetMapping("/current_user_links_summary")
+    @Operation(summary = "Get summary of all current user's links")
+    public UserLinksSummary getCurrentUserLinksSummary() {
+        String email = JwtUtils.currentEmail();
+        return linksService.getUsersLinksSummary(email)
+                .orElseThrow(() -> new ResourceNotFoundException("User link not found."));
     }
 
     @GetMapping("/link/filter")
