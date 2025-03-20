@@ -3,15 +3,11 @@ package io.urls.links;
 import java.net.MalformedURLException;
 import java.net.URISyntaxException;
 import java.net.URL;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.Random;
+import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
+import io.urls.links.user.summary.UserLinksSummary;
 import org.flywaydb.core.internal.util.Pair;
 import org.springframework.stereotype.Service;
 
@@ -196,6 +192,24 @@ public class LinksService {
             .stream()
             .map(linksMapper::fromRecord)
             .collect(Collectors.toList()));
+    }
+
+    public Optional<UserLinksSummary> getUsersLinksSummary(String email) {
+        int userId;
+        try {
+            userId = usersService.readUserByEmail(email).getId();
+        } catch (IndexOutOfBoundsException e) {
+            // This is thrown when there is no user with the provided email address.
+            return Optional.empty();
+        }
+
+        var links = linksComponent
+                .getAllUsersLinks(userId)
+                .stream()
+                .map(linksMapper::fromRecordForSummary)
+                .collect(Collectors.toList());
+        var summary = new UserLinksSummary(userId, links);
+        return Optional.of(summary);
     }
 
     public boolean changeShortUrl(String shortened, String wanted) {
