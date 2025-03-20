@@ -54,9 +54,8 @@ public class LinksController {
     @GetMapping("/current_user_links_summary")
     @Operation(summary = "Get summary of all current user's links")
     public UserLinksSummary getCurrentUserLinksSummary() {
-        String email = JwtUtils.currentEmail();
-        return linksService.getUsersLinksSummary(email)
-                .orElseThrow(() -> new ResourceNotFoundException("User link not found."));
+        return linksService.getCurrentUsersLinksSummary()
+                .orElseThrow(() -> new ResourceNotFoundException("User is not registered."));
     }
 
     @GetMapping("/link/filter")

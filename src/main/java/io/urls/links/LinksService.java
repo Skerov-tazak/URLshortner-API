@@ -112,7 +112,7 @@ public class LinksService {
             }
             int user;
             try {
-                user = usersService.insertUser().getId();
+                user = usersService.getOrCreateUser().getId();
             } catch (IndexOutOfBoundsException e) {
                 throw new ResourceNotFoundException("User is not registered");
             }
@@ -152,7 +152,7 @@ public class LinksService {
         int userId;
         try {
             // userId = usersService.readUserByEmail(email).getId();
-            userId = usersService.insertUser().getId();
+            userId = usersService.getOrCreateUser().getId();
         } catch (IndexOutOfBoundsException e) {
             // This is thrown when there is no user with the provided email address.
             return Optional.empty();
@@ -194,13 +194,12 @@ public class LinksService {
             .collect(Collectors.toList()));
     }
 
-    public Optional<UserLinksSummary> getUsersLinksSummary(String email) {
+    public Optional<UserLinksSummary> getCurrentUsersLinksSummary() {
         int userId;
         try {
-            userId = usersService.readUserByEmail(email).getId();
+            userId = usersService.getOrCreateUser().getId();
         } catch (IndexOutOfBoundsException e) {
-            // This is thrown when there is no user with the provided email address.
-            return Optional.empty();
+            throw new ResourceNotFoundException("User is not registered");
         }
 
         var links = linksComponent

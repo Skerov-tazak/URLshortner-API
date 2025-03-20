@@ -1,6 +1,5 @@
 package io.urls.users;
 
-import io.urls.exception.ResourceAlreadyReservedException;
 import io.urls.exception.ResourceNotFoundException;
 import io.urls.utils.JwtUtils;
 import org.springframework.stereotype.Service;
@@ -53,7 +52,7 @@ public class UsersService {
     }
 
     // Inserts a user to db taking data from authorisation token, returns new or existing record
-    public Users insertUser() {
+    public Users getOrCreateUser() {
         if (usersComponent.queryUsersByEmail_list(JwtUtils.currentEmail()).isEmpty()) {
             if (usersComponent.insertUser(
                     JwtUtils.currentEmail(),

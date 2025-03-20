@@ -56,7 +56,7 @@ public class UsersController {
     @PostMapping("/users")
     @Operation(summary = "Insert currently logged user into database")
     public Users register() {
-        return usersService.insertUser();
+        return usersService.getOrCreateUser();
     }
 
 }
