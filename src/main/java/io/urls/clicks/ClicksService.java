@@ -7,6 +7,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import io.urls.exception.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
 
 import io.urls.model.tables.records.ClicksRecord;
@@ -68,4 +69,11 @@ public class ClicksService {
                 .collect(Collectors.toList());
     }
 
+    public void insertClick(String shortUrl) {
+        if (clicksComponent.insertClick(
+                shortUrl
+        ) != 1) {
+            throw new ResourceNotFoundException("Couldn't insert click");
+        }
+    }
 }

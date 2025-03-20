@@ -40,4 +40,11 @@ public class ClicksComponent {
             .stream()
             .collect(Collectors.toList());
     }
+
+    public int insertClick(String shortUrl) {
+        return dslContext
+                .insertInto(Clicks.CLICKS)
+                .set(Clicks.CLICKS.SHORT_URL, shortUrl)
+                .execute();
+    }
 }
