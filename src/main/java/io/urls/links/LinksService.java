@@ -37,10 +37,11 @@ public class LinksService {
     private final UsersService usersService;
     private final UsersComponent usersComponent;
     private final ClicksService clicksService;
+    // Using Base58 - English alphabet without characters: '0', 'O', 'I', 'l'.
     private static final String shortUrlChars =
-            "ABCDEFGHIJKLMNOPQRSTUVWXYZ" +
-            "abcdefghijklmnopqrstuvwxyz" +
-            "0123456789";
+            "ABCDEFGHJKLMNPQRSTUVWXYZ" +
+            "abcdefghijkmnopqrstuvwxyz" +
+            "123456789";
     private static final int SHORTENED_LENGTH = 5;
 
     public Optional<String> getLongUrlFromShort(String shortUrl) {
