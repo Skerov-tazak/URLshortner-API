@@ -44,10 +44,15 @@ spring.datasource.password=ccc // ccc is the password for the owner.
 You can start the API in two ways:
 1. Using the terminal:
 ```
-mvn spring-boot:run
+./mvnw.sh spring-boot:run
 ```
+or on Windows using:
+```
+mvnw.cmd spring-boot:run
+```
+
 2. Using an IDE (e.g., IntelliJ):
-- Navigate to the `UrlsApplication` file located at `src/main/java/io.urls/`.
+- Navigate to the `UrlsApplication` file located at `src/main/java/io/urls/`.
 - Run the file using the IDE's execution functionality.
 
 ## 4. Set up docker for tests (optional):
