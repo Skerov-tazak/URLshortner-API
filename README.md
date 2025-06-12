@@ -137,7 +137,7 @@ curl -X 'GET' \
 # How to run API in a docker container
 ## 1. Set Up Docker
 See the setup for Ubuntu described above.
-After successfully instaling Docker, install `docker-compose` with the following command:
+After successfully installing Docker, install `docker-compose` with the following command:
 ```
 sudo apt install docker-compose
 ```
