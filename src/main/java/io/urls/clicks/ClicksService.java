@@ -33,7 +33,7 @@ public class ClicksService {
     public long getTotalClicksCount() {
         return clicksComponent.getTotalClicksCount();
     }
-    
+
     public Map<Integer, Integer> getLastDayActivity(String shortUrl) {
         List<ClicksRecord> allClicks = clicksComponent.getAllClicks();
 
@@ -43,7 +43,7 @@ public class ClicksService {
         Map<Integer, Integer> clicksCount = new HashMap<>();
 
         for (int i = 0; i < 24; i++) {
-            clicksCount.put(i, 0); 
+            clicksCount.put(i, 0);
         }
 
         for (ClicksRecord record : allClicks) {

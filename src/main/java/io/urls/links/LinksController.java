@@ -147,4 +147,11 @@ public class LinksController {
         return new ResponseEntity<>(count, HttpStatus.OK);
     }
 
+    @GetMapping("/link/stats")
+    @Operation(summary = "Get statistics for a given short link")
+    public LinkStatsDto getLinkStats(@RequestParam String shortUrl) {
+        return linksService.getLinkStats(shortUrl)
+            .orElseThrow(() -> new ResourceNotFoundException("Link not found."));
+    }
+
 }

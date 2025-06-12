@@ -10,10 +10,9 @@ import java.time.LocalDateTime;
 @Builder
 @Schema(description = "Links")
 public class Links {
-    private final int userId; 
+    private final int userId;
     private final int id;
     private final String shortUrl;
     private final String longUrl;
     private final LocalDateTime createdAt;
 }
-
