@@ -15,4 +15,7 @@ public class Links {
     private final String shortUrl;
     private final String longUrl;
     private final LocalDateTime createdAt;
+
+    private final long clicks;
+    private final LocalDateTime lastClickedAt;
 }

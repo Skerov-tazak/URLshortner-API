@@ -41,6 +41,22 @@ public class LinksService {
             "123456789";
     private static final int SHORTENED_LENGTH = 5;
 
+    public Optional<List<Links>> getUsersLinksWithStats(String email) {
+        int userId;
+        try {
+            userId = usersService.readUserByEmail(email).getId();
+        } catch (IndexOutOfBoundsException e) {
+            return Optional.empty();
+        }
+
+        // This method calls our efficient query and mapper
+        return Optional.of(linksComponent
+                .getAllUsersLinksWithStats(userId)
+                .stream()
+                .map(linksMapper::fromRecordWithStats)
+                .collect(Collectors.toList()));
+    }
+
     public Optional<String> getLongUrlFromShort(String shortUrl) {
         return linksComponent
                 .getLongUrlFromShort(shortUrl)

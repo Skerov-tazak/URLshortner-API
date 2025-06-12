@@ -49,6 +49,18 @@ public class LinksController {
     }
 
     /**
+     * @return links & details of the user based on the current token
+     */
+    @GetMapping("/current_user_links/stats")
+    @Operation(summary = "Get all links of the current user with click statistics")
+    public List<Links> getCurrentUserLinksWithStats() {
+        String email = JwtUtils.currentEmail();
+        // Call our new service method
+        return linksService.getUsersLinksWithStats(email)
+                .orElseThrow(() -> new ResourceNotFoundException("Could not retrieve links for user."));
+    }
+
+    /**
      * @return links of the user based on the current token
      */
     @GetMapping("/current_user_links_summary")

@@ -6,6 +6,8 @@ import io.urls.model.tables.records.LinksRecord;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
+import org.jooq.Record; // <-- NEW IMPORT
+import org.jooq.impl.DSL;
 
 import java.util.List;
 import java.util.Optional;
@@ -15,6 +17,25 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class LinksComponent {
     private final DSLContext create;
+
+    public List<Record> getAllUsersLinksWithStats(int userId) {
+        // Create table aliases for clarity in the JOIN
+        Links l = Links.LINKS.as("l");
+        Clicks c = Clicks.CLICKS.as("c");
+
+        return create
+                .select(
+                        l.asterisk(), // Select all columns from the links table
+                        DSL.count(c.ID).as("clicks"), // Count the clicks and name the result "clicks"
+                        DSL.max(c.CLICKED_AT).as("lastClickedAt") // Get the latest click date
+                )
+                .from(l)
+                // LEFT JOIN ensures we still get links that have zero clicks
+                .leftJoin(c).on(l.SHORT_URL.eq(c.SHORT_URL))
+                .where(l.USER_ID.eq(userId))
+                .groupBy(l.ID) // Group results for each link to aggregate its clicks
+                .fetch();
+    }
 
     public Optional<LinksRecord> getLongUrlFromShort(String shortUrl) {
         return create
