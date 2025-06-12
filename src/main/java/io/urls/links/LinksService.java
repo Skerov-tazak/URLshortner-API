@@ -3,6 +3,7 @@ package io.urls.links;
 import java.net.MalformedURLException;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.time.LocalDateTime;
 import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -163,7 +164,7 @@ public class LinksService {
                 .getUserShortUrlFromLong(longUrl, userId)
                 .map(linksMapper::shortUrlFromRecord);
     }
-    
+
     public Optional<String> getUserLongUrlFromShort(String shortUrl) {
         String email = JwtUtils.currentEmail();
         int userId;
@@ -290,7 +291,7 @@ public class LinksService {
 
         return Optional.of(linksAndClicks);
     }
-    
+
     // Get a regex pattern from a string. See getFilteredUserLinks for usage.
     private static Pattern getRegexFromWildcard(String wildcard) {
         // TODO create a safer wildcard to regex converter
@@ -313,4 +314,53 @@ public class LinksService {
                 .toList();
     }
 
+
+    /**
+     * Returns statistics for a given short URL, such as original URL, shortened URL,
+     * percent shortened, total clicks, and last click date.
+     *
+     * @param shortUrl the shortened URL to get stats for
+     * @return Optional containing LinkStatsDto if found, otherwise Optional.empty()
+     */
+    public Optional<LinkStatsDto> getLinkStats(String shortUrl) {
+
+        // Retrieve the link entity from the database using the short URL
+        Optional<Links> linkOpt = linksComponent
+                                        .getLongUrlFromShort(shortUrl)
+                                        .map(linksMapper::fromRecord);
+
+        // If the link does not exist, return empty
+        if (linkOpt.isEmpty()) return Optional.empty();
+
+        Links link = linkOpt.get();
+
+        // Get all clicks associated with this short URL
+        List<Clicks> clicks = clicksService.getClicksByShortUrl(shortUrl);
+
+        // Count the number of clicks
+        int clicksCount = clicks.size();
+
+        // Find the most recent click date, or null if there are no clicks
+        LocalDateTime lastClickDate = clicks.stream()
+            .map(Clicks::getClickedAt)
+            .max(LocalDateTime::compareTo)
+            .orElse(null);
+
+        // Calculate the percentage by which the URL was shortened
+        int percentShortened = 0;
+        if (link.getLongUrl() != null && link.getShortUrl() != null) {
+            int origLen = link.getLongUrl().length();
+            int shortLen = link.getShortUrl().length();
+            percentShortened = (int) ((1 - (double) shortLen / origLen) * 100);
+        }
+
+        // Return the statistics as a DTO
+        return Optional.of(new LinkStatsDto(
+            link.getLongUrl(),
+            link.getShortUrl(),
+            percentShortened,
+            clicksCount,
+            lastClickDate
+        ));
+    }
 }

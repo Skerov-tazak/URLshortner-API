@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -42,9 +43,9 @@ public class ClicksComponent {
     }
 
     public int insertClick(String shortUrl) {
-        return dslContext
-                .insertInto(Clicks.CLICKS)
+       return dslContext.insertInto(Clicks.CLICKS)
                 .set(Clicks.CLICKS.SHORT_URL, shortUrl)
+                .set(Clicks.CLICKS.CLICKED_AT, LocalDateTime.now())
                 .execute();
     }
 }

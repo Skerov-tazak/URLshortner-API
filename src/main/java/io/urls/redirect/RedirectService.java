@@ -14,10 +14,10 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class RedirectService {
-    
+
     private final ClicksService clicksService;
     private final LinksService linksService;
-    
+
     public String redirect(String shortUrl) {
         Optional<String> longUrl = linksService
                 .getLongUrlFromShort(shortUrl);
