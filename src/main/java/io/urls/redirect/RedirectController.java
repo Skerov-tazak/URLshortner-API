@@ -16,7 +16,7 @@ public class RedirectController {
 
     private final RedirectService redirectService;
 
-    @GetMapping("/redirect/{id}")
+    @GetMapping("/redirect/{*id}")
     @Operation(summary = "Redirect to the long URL from the short URL")
     public String getLongUrl(@PathVariable @Parameter(description = "Short URL") String id) {
         return redirectService.redirect(id);

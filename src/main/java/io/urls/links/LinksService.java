@@ -8,7 +8,6 @@ import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import java.math.BigInteger;
 
 import io.urls.links.user.summary.UserLinksSummary;
 import io.urls.model.enums.LinkType;
@@ -182,7 +181,7 @@ public class LinksService {
 	 * @param longUrl The URL to shorten.
 	 * @return The generated or existing short URL.
 	 */
-	public String ShortenLongLinkAndInsert(String longUrl) {
+	public String shortenLongLinkAndInsert(String longUrl) {
 		int userId;
 		try {
 			userId = usersService.getOrCreateUser().getId();
@@ -197,9 +196,13 @@ public class LinksService {
 		}
 
 		String result;
-		do {
-			result = randoGenerator.generateRandomShortURL();
-		} while (getLongUrlFromShort(result).isPresent());
+
+		// Here no need to check if this random URL is taken because:
+		// 1. c/ prefix guarantees no collisions with custom urls (they are non
+		// intersecting sets)
+		// 2. The LinksRandomGenerator class guarantees uniqueness of each generated
+		// random URL
+		result = randoGenerator.generateRandomShortURL();
 
 		if (result.isEmpty())
 			throw new ResourceAlreadyReservedException("No free shortcuts");
@@ -257,31 +260,6 @@ public class LinksService {
 		return linksComponent
 				.getLongUrlFromShort(shortUrl)
 				.map(linksMapper::longUrlFromRecord);
-	}
-
-	/**
-	 * Retrieves all links stored in the system.
-	 *
-	 * @return A stream of all Links objects.
-	 */
-	public Stream<Links> getAllLinks() {
-		return linksComponent
-				.getAllLinks()
-				.map(linksMapper::fromRecord);
-	}
-
-	/**
-	 * Retrieves user links filtered by URL or shortened identifier using wildcards.
-	 *
-	 * @param url       Filter pattern for the long URL (supports * and ?).
-	 * @param shortened Filter pattern for the short URL (supports * and ?).
-	 * @return A stream of matching Links objects.
-	 */
-	public Stream<Links> getFilteredUserLinks(String url, String shortened) {
-		Pattern urlPattern = getRegexFromWildcard(url == null ? "*" : url);
-		Pattern shortenedPattern = getRegexFromWildcard(shortened == null ? "*" : shortened);
-		// Get a list of all emails that match the email.
-		return getMatchingLinks(urlPattern, shortenedPattern);
 	}
 
 	/**
@@ -396,34 +374,28 @@ public class LinksService {
 	}
 
 	/**
-	 * Retrieves all links and their click history for the current user.
+	 * Retrieves all links stored in the system.
 	 *
-	 * @return An Optional containing a map of short URLs to link details and
-	 *         clicks.
+	 * @return A stream of all Links objects.
 	 */
-	public Optional<Map<String, Pair<Links, List<Clicks>>>> getUsersLinksAndClicks() {
-		String email = JwtUtils.currentEmail();
-		int userId;
-		try {
-			userId = usersService.readUserByEmail(email).getId();
-		} catch (IndexOutOfBoundsException e) {
-			// This is thrown when there is no user with the provided email address.
-			return Optional.empty();
-		}
+	public Stream<Links> getAllLinks() {
+		return linksComponent
+				.getAllLinks()
+				.map(linksMapper::fromRecord);
+	}
 
-		List<Links> userLinks = getUsersLinks(email).toList();
-		List<String> shortUrls = linksComponent
-				.getAllUsersLinks(userId)
-				.map(linksMapper::shortUrlFromRecord)
-				.collect(Collectors.toList());
-
-		Map<String, Pair<Links, List<Clicks>>> linksAndClicks = new HashMap<>();
-		for (int i = 0; i < userLinks.size(); i++) {
-			Stream<Clicks> clicks = clicksService.getClicksByShortUrl(shortUrls.get(i));
-			linksAndClicks.put(shortUrls.get(i), Pair.of(userLinks.get(i), clicks.toList()));
-		}
-
-		return Optional.of(linksAndClicks);
+	/**
+	 * Retrieves user links filtered by URL or shortened identifier using wildcards.
+	 *
+	 * @param url       Filter pattern for the long URL (supports * and ?).
+	 * @param shortened Filter pattern for the short URL (supports * and ?).
+	 * @return A stream of matching Links objects.
+	 */
+	public Stream<Links> getFilteredUserLinks(String url, String shortened) {
+		Pattern urlPattern = getRegexFromWildcard(url == null ? "*" : url);
+		Pattern shortenedPattern = getRegexFromWildcard(shortened == null ? "*" : shortened);
+		// Get a list of all emails that match the email.
+		return getMatchingLinks(urlPattern, shortenedPattern);
 	}
 
 	/**
@@ -447,6 +419,9 @@ public class LinksService {
 	 * @param shortenedPattern Pattern for short URL.
 	 * @return A stream of matching Links objects.
 	 */
+	// TODO: Performance - In-memory filtering bottleneck. As the DB grows,
+	// regex filtering should be moved to SQL (JOOQ LIKE/REGEX) when frontend
+	// supports it.
 	private Stream<Links> getMatchingLinks(Pattern urlPattern, Pattern shortenedPattern) {
 		String currentEmail = JwtUtils.currentEmail();
 		return getAllLinks()
@@ -455,6 +430,39 @@ public class LinksService {
 						.equals(currentEmail))
 				.filter(links -> urlPattern.matcher(links.getLongUrl()).matches())
 				.filter(links -> shortenedPattern.matcher(links.getShortUrl()).matches());
+	}
+
+	/**
+	 * Retrieves all links and their click history for the current user.
+	 * 
+	 * @return An Optional containing a map of short URLs to link details and
+	 *         clicks.
+	 */
+	// TODO: Performance - O(N) queries. Refactor to a single joined query
+	// when the click library logic is updated.
+	public Optional<Map<String, Pair<Links, List<Clicks>>>> getUsersLinksAndClicks() {
+		String email = JwtUtils.currentEmail();
+		int userId;
+		try {
+			userId = usersService.readUserByEmail(email).getId();
+		} catch (IndexOutOfBoundsException e) {
+			// This is thrown when there is no user with the provided email address.
+			return Optional.empty();
+		}
+
+		List<Links> userLinks = getUsersLinks(email).toList();
+		List<String> shortUrls = linksComponent
+				.getAllUsersLinks(userId)
+				.map(linksMapper::shortUrlFromRecord)
+				.collect(Collectors.toList());
+
+		Map<String, Pair<Links, List<Clicks>>> linksAndClicks = new HashMap<>();
+		for (int i = 0; i < userLinks.size(); i++) {
+			Stream<Clicks> clicks = clicksService.getClicksByShortUrl(shortUrls.get(i));
+			linksAndClicks.put(shortUrls.get(i), Pair.of(userLinks.get(i), clicks.toList()));
+		}
+
+		return Optional.of(linksAndClicks);
 	}
 
 	/**
