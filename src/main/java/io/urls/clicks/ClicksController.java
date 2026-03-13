@@ -52,10 +52,14 @@ public class ClicksController {
     @Operation(summary = "Get all clicks")
     public List<Clicks> getAllClicks() {
 <<<<<<< HEAD
+<<<<<<< HEAD
         return clicksService.getAllClicks();
 =======
         return clicksService.getAllClicks().toList();
 >>>>>>> e97a7b8 (New database, better clicks)
+=======
+        return clicksService.streamAllClicks().toList();
+>>>>>>> 1e86aba (Functional with new features)
     }
 
     @GetMapping("/clicks/total")

@@ -27,7 +27,72 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Service class for managing shortened links.
+ * 2M2S DOC©
+ * LinksService is a service class for handling shortened links.
+ * Orchestrates operations between the controller and data access layer.
+ *
+ * insertShortLink(String longUrl, String shortUrl, boolean overwrite, LinkType
+ * type)
+ * 
+ * @params: longUrl, shortUrl, overwrite, type
+ * @returns: String - final short URL.
+ *
+ *           changeShortUrl(String shortened, String wanted)
+ * @params: shortened, wanted
+ * @returns: boolean - true if successful.
+ *
+ *           shortenLongLinkAndInsert(String longUrl)
+ * @params: longUrl
+ * @returns: String - generated or existing short URL.
+ *
+ *           deleteUserLink(String url)
+ * @params: url
+ * @returns: boolean - true if deleted.
+ *
+ *           streamUsersLinksWithStats(String email)
+ * @params: email
+ * @returns: Stream<Links> - links with statistics.
+ *
+ *           getLongUrlFromShort(String shortUrl)
+ * @params: shortUrl
+ * @returns: Optional<String> - original long URL.
+ *
+ *           getUserShortUrlFromLong(String longUrl)
+ * @params: longUrl
+ * @returns: Optional<String> - current user's short URL.
+ *
+ *           getUserLongUrlFromShort(String shortUrl)
+ * @params: shortUrl
+ * @returns: Optional<String> - current user's long URL.
+ *
+ *           streamUsersLinks(String email)
+ * @params: email
+ * @returns: Stream<Links> - user's links.
+ *
+ *           getCurrentUsersLinksSummary()
+ * @params: none
+ * @returns: Optional<UserLinksSummary> - summary of user's links.
+ *
+ *           cleanupLinks()
+ * @params: none
+ * @returns: int - number of links deleted.
+ *
+ *           streamAllLinks()
+ * @params: none
+ * @returns: Stream<Links> - all links.
+ *
+ *           streamFilteredUserLinks(String url, String shortened)
+ * @params: url, shortened
+ * @returns: Stream<Links> - filtered links.
+ *
+ *           getUsersLinksAndClicks()
+ * @params: none
+ * @returns: Optional<Map<String, Pair<Links, List<Clicks>>>> - links and
+ *           clicks.
+ *
+ *           getLinkStats(String shortUrl)
+ * @params: shortUrl
+ * @returns: Optional<LinkStatsDto> - statistics for a short link.
  */
 @Slf4j
 @Service
@@ -79,9 +144,15 @@ public class LinksService {
 			throw new InvalidRequestParamException("Provided URL is not valid");
 		}
 
+		io.urls.users.Users currentUser = usersService.getOrCreateUser();
+		String username = currentUser.getPreferredUsername();
+		if (username == null || username.isEmpty()) {
+			username = "u"; // Fallback if no username
+		}
+
 		String finalShortUrl = shortUrl;
-		if (type == LinkType.custom && !shortUrl.startsWith("c/")) {
-			finalShortUrl = "c/" + shortUrl;
+		if (type == LinkType.custom && !shortUrl.contains("/")) {
+			finalShortUrl = username + "/" + shortUrl;
 		}
 
 		if (finalShortUrl.length() > MAX_SHORT_URL_LENGTH) {
@@ -105,12 +176,7 @@ public class LinksService {
 				if (linksComponent.deleteLink(record.get().getId()) != 1)
 					throw new ResourceNotFoundException("Previous link could not be deleted");
 			}
-			int user;
-			try {
-				user = usersService.getOrCreateUser().getId();
-			} catch (IndexOutOfBoundsException e) {
-				throw new ResourceNotFoundException("User is not registered");
-			}
+			int user = currentUser.getId();
 			if (linksComponent.putLink(finalShortUrl, longUrl, user, type) != 1) {
 				throw new ResourceAlreadyReservedException("Short link denied when put into db");
 			}
@@ -119,19 +185,18 @@ public class LinksService {
 	}
 
 	/**
-	 * Renames a short link. Changes type to 'custom' and adds 'c/' prefix.
+	 * Renames a short link. Changes type to 'custom' and adds username prefix.
 	 *
 	 * @param shortened The current short identifier.
 	 * @param wanted    The new desired identifier.
 	 * @return true if successful.
 	 */
 	public boolean changeShortUrl(String shortened, String wanted) {
-		int user;
-		try {
-			user = usersComponent.queryUsersByEmail(
-					JwtUtils.currentEmail()).getId();
-		} catch (IndexOutOfBoundsException e) {
-			throw new ResourceNotFoundException("User is not registered");
+		io.urls.users.Users currentUser = usersService.getOrCreateUser();
+		int user = currentUser.getId();
+		String username = currentUser.getPreferredUsername();
+		if (username == null || username.isEmpty()) {
+			username = "u";
 		}
 
 		if (shortened.equals(wanted)) {
@@ -149,8 +214,8 @@ public class LinksService {
 		String longUrl = shortenedRecord.getLongUrl();
 
 		String finalWanted = wanted;
-		if (!wanted.startsWith("c/")) {
-			finalWanted = "c/" + wanted;
+		if (!wanted.contains("/")) {
+			finalWanted = username + "/" + wanted;
 		}
 
 		if (finalWanted.length() > MAX_SHORT_URL_LENGTH) {
@@ -197,12 +262,10 @@ public class LinksService {
 
 		String result;
 
-		// Here no need to check if this random URL is taken because:
-		// 1. c/ prefix guarantees no collisions with custom urls (they are non
-		// intersecting sets)
-		// 2. The LinksRandomGenerator class guarantees uniqueness of each generated
-		// random URL
-		result = randoGenerator.generateRandomShortURL();
+		// Perform a collision check even if the generator claims uniqueness
+		do {
+			result = randoGenerator.generateRandomShortURL();
+		} while (linksComponent.getLongUrlFromShort(result).isPresent());
 
 		if (result.isEmpty())
 			throw new ResourceAlreadyReservedException("No free shortcuts");
@@ -236,7 +299,7 @@ public class LinksService {
 	 * @param email User's email address.
 	 * @return A stream of Links objects with statistics.
 	 */
-	public Stream<Links> getUsersLinksWithStats(String email) {
+	public Stream<Links> streamUsersLinksWithStats(String email) {
 		int userId;
 		try {
 			userId = usersService.readUserByEmail(email).getId();
@@ -246,7 +309,7 @@ public class LinksService {
 
 		// This method calls our efficient query and mapper
 		return linksComponent
-				.getAllUsersLinksWithStats(userId)
+				.streamAllUsersLinksWithStats(userId)
 				.map(linksMapper::fromRecordWithStats);
 	}
 
@@ -311,7 +374,7 @@ public class LinksService {
 	 * @param email The user's email.
 	 * @return A stream of Links objects.
 	 */
-	public Stream<Links> getUsersLinks(String email) {
+	public Stream<Links> streamUsersLinks(String email) {
 		int userId;
 		try {
 			userId = usersService.readUserByEmail(email).getId();
@@ -321,7 +384,7 @@ public class LinksService {
 		}
 
 		return linksComponent
-				.getAllUsersLinks(userId)
+				.streamAllUsersLinks(userId)
 				.map(linksMapper::fromRecord);
 	}
 
@@ -339,7 +402,7 @@ public class LinksService {
 		}
 
 		var links = linksComponent
-				.getAllUsersLinks(userId)
+				.streamAllUsersLinks(userId)
 				.map(linksMapper::fromRecordForSummary)
 				.collect(Collectors.toList());
 		var summary = new UserLinksSummary(userId, links);
@@ -378,9 +441,9 @@ public class LinksService {
 	 *
 	 * @return A stream of all Links objects.
 	 */
-	public Stream<Links> getAllLinks() {
+	public Stream<Links> streamAllLinks() {
 		return linksComponent
-				.getAllLinks()
+				.streamAllLinks()
 				.map(linksMapper::fromRecord);
 	}
 
@@ -391,11 +454,11 @@ public class LinksService {
 	 * @param shortened Filter pattern for the short URL (supports * and ?).
 	 * @return A stream of matching Links objects.
 	 */
-	public Stream<Links> getFilteredUserLinks(String url, String shortened) {
+	public Stream<Links> streamFilteredUserLinks(String url, String shortened) {
 		Pattern urlPattern = getRegexFromWildcard(url == null ? "*" : url);
 		Pattern shortenedPattern = getRegexFromWildcard(shortened == null ? "*" : shortened);
 		// Get a list of all emails that match the email.
-		return getMatchingLinks(urlPattern, shortenedPattern);
+		return streamMatchingLinks(urlPattern, shortenedPattern);
 	}
 
 	/**
@@ -422,9 +485,9 @@ public class LinksService {
 	// TODO: Performance - In-memory filtering bottleneck. As the DB grows,
 	// regex filtering should be moved to SQL (JOOQ LIKE/REGEX) when frontend
 	// supports it.
-	private Stream<Links> getMatchingLinks(Pattern urlPattern, Pattern shortenedPattern) {
+	private Stream<Links> streamMatchingLinks(Pattern urlPattern, Pattern shortenedPattern) {
 		String currentEmail = JwtUtils.currentEmail();
-		return getAllLinks()
+		return streamAllLinks()
 				.filter(links -> usersService.readUserById(links.getUserId())
 						.getEmail()
 						.equals(currentEmail))
@@ -450,15 +513,15 @@ public class LinksService {
 			return Optional.empty();
 		}
 
-		List<Links> userLinks = getUsersLinks(email).toList();
+		List<Links> userLinks = streamUsersLinks(email).toList();
 		List<String> shortUrls = linksComponent
-				.getAllUsersLinks(userId)
+				.streamAllUsersLinks(userId)
 				.map(linksMapper::shortUrlFromRecord)
 				.collect(Collectors.toList());
 
 		Map<String, Pair<Links, List<Clicks>>> linksAndClicks = new HashMap<>();
 		for (int i = 0; i < userLinks.size(); i++) {
-			Stream<Clicks> clicks = clicksService.getClicksByShortUrl(shortUrls.get(i));
+			Stream<Clicks> clicks = clicksService.streamClicksByShortUrl(shortUrls.get(i));
 			linksAndClicks.put(shortUrls.get(i), Pair.of(userLinks.get(i), clicks.toList()));
 		}
 
@@ -486,7 +549,7 @@ public class LinksService {
 		Links link = linkOpt.get();
 
 		// Get all clicks associated with this short URL
-		Stream<Clicks> clicks = clicksService.getClicksByShortUrl(shortUrl);
+		Stream<Clicks> clicks = clicksService.streamClicksByShortUrl(shortUrl);
 
 		// Since we need to use the stream twice (count and max), we collect it or
 		// re-query.

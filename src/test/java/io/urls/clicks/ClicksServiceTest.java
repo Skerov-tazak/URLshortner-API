@@ -13,6 +13,7 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -47,18 +48,19 @@ public class ClicksServiceTest {
     }
 
     @Test
-    void getAllClicks_shouldReturnListOfClicks() {
+    void streamAllClicks_shouldReturnStreamOfClicks() {
         // Arrange
-        when(clicksComponent.getAllClicks()).thenReturn(Collections.singletonList(clicksRecord));
+        when(clicksComponent.streamAllClicks()).thenReturn(Stream.of(clicksRecord));
         when(clicksMapper.fromRecord(clicksRecord)).thenReturn(clicks);
 
         // Act
-        List<Clicks> result = clicksService.getAllClicks();
+        Stream<Clicks> resultStream = clicksService.streamAllClicks();
+        List<Clicks> result = resultStream.toList();
 
         // Assert
         assertEquals(1, result.size());
         assertEquals(clicks, result.get(0));
-        verify(clicksComponent).getAllClicks();
+        verify(clicksComponent).streamAllClicks();
         verify(clicksMapper).fromRecord(clicksRecord);
     }
 
@@ -76,19 +78,20 @@ public class ClicksServiceTest {
     }
 
     @Test
-    void getClicksByShortUrl_shouldReturnListOfClicks() {
+    void streamClicksByShortUrl_shouldReturnStreamOfClicks() {
         // Arrange
         String shortUrl = "abc12";
-        when(clicksComponent.getClicksByShortUrl(shortUrl)).thenReturn(Collections.singletonList(clicksRecord));
+        when(clicksComponent.streamClicksByShortUrl(shortUrl)).thenReturn(Stream.of(clicksRecord));
         when(clicksMapper.fromRecord(clicksRecord)).thenReturn(clicks);
 
         // Act
-        List<Clicks> result = clicksService.getClicksByShortUrl(shortUrl);
+        Stream<Clicks> resultStream = clicksService.streamClicksByShortUrl(shortUrl);
+        List<Clicks> result = resultStream.toList();
 
         // Assert
         assertEquals(1, result.size());
         assertEquals(clicks, result.get(0));
-        verify(clicksComponent).getClicksByShortUrl(shortUrl);
+        verify(clicksComponent).streamClicksByShortUrl(shortUrl);
         verify(clicksMapper).fromRecord(clicksRecord);
     }
 
@@ -117,9 +120,7 @@ public class ClicksServiceTest {
     @Test
     void getLastDayActivity_shouldReturnHourlyClicksCountForAllClicks() {
         // Arrange
-        LocalDateTime now = LocalDateTime.now();
-        List<ClicksRecord> records = Collections.singletonList(clicksRecord);
-        when(clicksComponent.getAllClicks()).thenReturn(records);
+        when(clicksComponent.streamClicksFromLastDay()).thenReturn(Stream.of(clicksRecord));
 
         // Act
         Map<Integer, Integer> result = clicksService.getLastDayActivity(null);
@@ -127,15 +128,14 @@ public class ClicksServiceTest {
         // Assert
         assertNotNull(result);
         assertEquals(24, result.size());
-        verify(clicksComponent).getAllClicks();
+        verify(clicksComponent).streamClicksFromLastDay();
     }
 
     @Test
     void getLastDayActivity_shouldReturnHourlyClicksCountForSpecificShortUrl() {
         // Arrange
         String shortUrl = "abc12";
-        List<ClicksRecord> records = Collections.singletonList(clicksRecord);
-        when(clicksComponent.getAllClicks()).thenReturn(records);
+        when(clicksComponent.streamClicksFromLastDayByUrl(shortUrl)).thenReturn(Stream.of(clicksRecord));
 
         // Act
         Map<Integer, Integer> result = clicksService.getLastDayActivity(shortUrl);
@@ -143,6 +143,6 @@ public class ClicksServiceTest {
         // Assert
         assertNotNull(result);
         assertEquals(24, result.size());
-        verify(clicksComponent).getAllClicks();
+        verify(clicksComponent).streamClicksFromLastDayByUrl(shortUrl);
     }
 }

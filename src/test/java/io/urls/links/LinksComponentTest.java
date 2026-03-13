@@ -1,5 +1,6 @@
 package io.urls.links;
 
+import io.urls.model.enums.LinkType;
 import io.urls.model.tables.records.LinksRecord;
 import org.jooq.DSLContext;
 import org.jooq.Result;
@@ -15,8 +16,10 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -70,7 +73,7 @@ public class LinksComponentTest {
     }
 
     @Test
-    void getAllLinks_shouldReturnAllLinks() {
+    void streamAllLinks_shouldReturnStreamOfAllLinks() {
         // Arrange
         when(create.selectFrom(io.urls.model.tables.Links.LINKS)).thenReturn(selectWhereStep);
         when(selectWhereStep.fetch()).thenReturn(result);
@@ -78,7 +81,8 @@ public class LinksComponentTest {
         when(result.stream()).thenReturn(List.of(linksRecord).stream());
 
         // Act
-        List<LinksRecord> records = linksComponent.getAllLinks();
+        Stream<LinksRecord> stream = linksComponent.streamAllLinks();
+        List<LinksRecord> records = stream.toList();
 
         // Assert
         assertEquals(1, records.size());
@@ -129,17 +133,17 @@ public class LinksComponentTest {
     void putLink_shouldInsertAndReturnRowCount() {
         // Arrange
         org.jooq.InsertSetStep<LinksRecord> insertSetStep = mock(org.jooq.InsertSetStep.class);
-        org.jooq.InsertSetMoreStep<LinksRecord> insertSetMoreStep1 = mock(org.jooq.InsertSetMoreStep.class);
-        org.jooq.InsertSetMoreStep<LinksRecord> insertSetMoreStep2 = mock(org.jooq.InsertSetMoreStep.class);
+        org.jooq.InsertSetMoreStep<LinksRecord> insertSetMoreStep = mock(org.jooq.InsertSetMoreStep.class);
 
         when(create.insertInto(io.urls.model.tables.Links.LINKS)).thenReturn(insertSetStep);
-        when(insertSetStep.set(io.urls.model.tables.Links.LINKS.SHORT_URL, shortUrl)).thenReturn(insertSetMoreStep1);
-        when(insertSetMoreStep1.set(io.urls.model.tables.Links.LINKS.LONG_URL, longUrl)).thenReturn(insertSetMoreStep2);
-        when(insertSetMoreStep2.set(io.urls.model.tables.Links.LINKS.USER_ID, userId)).thenReturn(insertSetMoreStep2);
-        when(insertSetMoreStep2.execute()).thenReturn(1);
+        when(insertSetStep.set(eq(io.urls.model.tables.Links.LINKS.SHORT_URL), eq(shortUrl))).thenReturn(insertSetMoreStep);
+        when(insertSetMoreStep.set(eq(io.urls.model.tables.Links.LINKS.LONG_URL), eq(longUrl))).thenReturn(insertSetMoreStep);
+        when(insertSetMoreStep.set(eq(io.urls.model.tables.Links.LINKS.USER_ID), eq(userId))).thenReturn(insertSetMoreStep);
+        when(insertSetMoreStep.set(eq(io.urls.model.tables.Links.LINKS.STATUS), eq(LinkType.random))).thenReturn(insertSetMoreStep);
+        when(insertSetMoreStep.execute()).thenReturn(1);
 
         // Act
-        int rowsAffected = linksComponent.putLink(shortUrl, longUrl, userId);
+        int rowsAffected = linksComponent.putLink(shortUrl, longUrl, userId, LinkType.random);
 
         // Assert
         assertEquals(1, rowsAffected);
@@ -164,14 +168,15 @@ public class LinksComponentTest {
     }
 
     @Test
-    void getAllUsersLinks_shouldReturnUserLinks() {
+    void streamAllUsersLinks_shouldReturnStreamOfUserLinks() {
         // Arrange
         when(create.selectFrom(io.urls.model.tables.Links.LINKS)).thenReturn(selectWhereStep);
         when(selectWhereStep.where(io.urls.model.tables.Links.LINKS.USER_ID.eq(userId))).thenReturn(selectConditionStep);
         when(selectConditionStep.stream()).thenReturn(List.of(linksRecord).stream());
 
         // Act
-        List<LinksRecord> records = linksComponent.getAllUsersLinks(userId);
+        Stream<LinksRecord> stream = linksComponent.streamAllUsersLinks(userId);
+        List<LinksRecord> records = stream.toList();
 
         // Assert
         assertEquals(1, records.size());

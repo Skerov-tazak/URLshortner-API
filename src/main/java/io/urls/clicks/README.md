@@ -70,10 +70,8 @@ Clicks (DTO)
 | Method | Parameters | Returns | Purpose |
 |--------|-----------|---------|---------|
 | `streamAllClicks()` | none | `Stream<ClicksRecord>` | Lazy stream of all clicks, ordered by ID |
-| `getAllClicks()` | none | `List<ClicksRecord>` | Collects stream into a list |
 | `getTotalClicksCount()` | none | `long` | Returns total count of clicks |
 | `streamClicksByShortUrl(String shortUrl)` | shortUrl | `Stream<ClicksRecord>` | Lazy stream of clicks for a specific URL |
-| `getClicksByShortUrl(String shortUrl)` | shortUrl | `List<ClicksRecord>` | List of clicks for a specific URL |
 | `insertClick(String shortUrl)` | shortUrl | `int` | Inserts a new click (returns 1 on success) |
 | `streamClicksFromLastDay()` | none | `Stream<ClicksRecord>` | Raw click data from last 24 hours (no aggregation) |
 | `streamClicksFromLastDayByUrl(String shortUrl)` | shortUrl | `Stream<ClicksRecord>` | Raw click data from last 24 hours for specific URL |
@@ -90,10 +88,10 @@ Clicks (DTO)
 
 | Method | Returns | Purpose |
 |--------|---------|---------|
-| `getAllClicks()` | `Stream<Clicks>` | Returns lazy stream of all clicks (maps records to DTOs) |
+| `streamAllClicks()` | `Stream<Clicks>` | Returns lazy stream of all clicks (maps records to DTOs) |
 | `getTotalClicksCount()` | `long` | Returns total click count |
 | `getLastDayActivity(String shortUrl)` | `Map<Integer, Integer>` | **BUSINESS LOGIC**: Aggregates clicks by hour for last 24 hours |
-| `getClicksByShortUrl(String shortUrl)` | `Stream<Clicks>` | Returns lazy stream of clicks for a URL (maps to DTOs) |
+| `streamClicksByShortUrl(String shortUrl)` | `Stream<Clicks>` | Returns lazy stream of clicks for a URL (maps to DTOs) |
 | `insertClick(String shortUrl)` | `void` | Records a new click; throws `ResourceNotFoundException` on failure |
 
 **Business Logic in `getLastDayActivity()`:**
@@ -139,7 +137,7 @@ CREATE TABLE public.clicks (
 ## Key Design Decisions
 
 ### 1. Streams for Memory Efficiency
-- `getAllClicks()` and `getClicksByShortUrl()` return `Stream<Clicks>` to avoid loading all records at once.
+- `streamAllClicks()` and `streamClicksByShortUrl()` return `Stream<Clicks>` to avoid loading all records at once.
 - Streams are lazy-evaluated and can be processed incrementally by the consumer.
 
 ### 2. Layer Separation (Business Logic vs Data Access)
@@ -202,7 +200,6 @@ The old approach tried to use database-level `GROUP BY`:
 
 ## Future Improvements
 1. Add caching for `getTotalClicksCount()` to reduce database queries.
-2. Consider pagination for `getAllClicks()` to handle very large datasets.
+2. Consider pagination for `streamAllClicks()` to handle very large datasets.
 3. Add request rate limiting to prevent abuse of the analytics endpoints.
 4. Consider archiving old click records to optimize query performance over time.
-

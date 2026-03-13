@@ -17,7 +17,19 @@
 		<java.version>17</java.version>
 		<jooq.version>3.17.14</jooq.version>
 		<postgresql.version>42.6.0</postgresql.version>
+		<testcontainers.version>1.20.1</testcontainers.version>
 	</properties>
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.testcontainers</groupId>
+				<artifactId>testcontainers-bom</artifactId>
+				<version>${testcontainers.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
 	<dependencies>
 		<dependency>
 			<groupId>org.springframework.security</groupId>
@@ -76,7 +88,7 @@
 		<dependency>
 			<groupId>org.testcontainers</groupId>
 			<artifactId>postgresql</artifactId>
-			<version>1.17.3</version>
+			<version>1.20.1</version>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>

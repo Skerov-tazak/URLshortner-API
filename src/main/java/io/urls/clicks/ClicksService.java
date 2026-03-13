@@ -33,7 +33,7 @@ import lombok.extern.slf4j.Slf4j;
  * Orchestrates operations between the controller and data access layer.
  * Contains all business logic, delegates data access to ClicksComponent.
  *
- * getAllClicks()
+ * streamAllClicks()
  * @params: none
  * @returns: Stream<Clicks> - lazy stream of all clicks mapped from database records.
  *
@@ -47,7 +47,7 @@ import lombok.extern.slf4j.Slf4j;
  * Business Logic: Fetches raw click data and aggregates it by hour in Java.
  * Ensures all 24 hours are present in the returned map (missing hours default to 0).
  *
- * getClicksByShortUrl(String shortUrl)
+ * streamClicksByShortUrl(String shortUrl)
  * @params: shortUrl - shortened URL to filter by.
  * @returns: Stream<Clicks> - lazy stream of clicks for the specified short URL.
  *
@@ -68,6 +68,7 @@ public class ClicksService {
 
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
     public List<Clicks> getAllClicks() {
         return clicksComponent
                 .getAllClicks()
@@ -82,6 +83,9 @@ public class ClicksService {
     }
 =======
 	public Stream<Clicks> getAllClicks() {
+=======
+	public Stream<Clicks> streamAllClicks() {
+>>>>>>> 1e86aba (Functional with new features)
 		return clicksComponent.streamAllClicks()
 				.map(clicksMapper::fromRecord);
 	}
@@ -159,7 +163,7 @@ public class ClicksService {
 		return activity;
 	}
 
-	public Stream<Clicks> getClicksByShortUrl(String shortUrl) {
+	public Stream<Clicks> streamClicksByShortUrl(String shortUrl) {
 		return clicksComponent
 				.streamClicksByShortUrl(shortUrl)
 				.map(clicksMapper::fromRecord);

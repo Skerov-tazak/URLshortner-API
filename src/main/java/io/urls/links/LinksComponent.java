@@ -28,7 +28,7 @@ public class LinksComponent {
 	 * @param userId The user's ID.
 	 * @return A stream of records containing link data and statistics.
 	 */
-	public Stream<Record> getAllUsersLinksWithStats(int userId) {
+	public Stream<Record> streamAllUsersLinksWithStats(int userId) {
 		// Create table aliases for clarity in the JOIN
 		Links l = Links.LINKS.as("l");
 		Clicks c = Clicks.CLICKS.as("c");
@@ -66,7 +66,7 @@ public class LinksComponent {
 	 *
 	 * @return A stream of LinksRecord objects.
 	 */
-	public Stream<LinksRecord> getAllLinks() {
+	public Stream<LinksRecord> streamAllLinks() {
 		return create
 				.selectFrom(Links.LINKS)
 				.fetch()
@@ -183,7 +183,7 @@ public class LinksComponent {
 	 * @param userId The user's ID.
 	 * @return A stream of LinksRecord objects.
 	 */
-	public Stream<LinksRecord> getAllUsersLinks(int userId) {
+	public Stream<LinksRecord> streamAllUsersLinks(int userId) {
 		return create
 				.selectFrom(Links.LINKS)
 				.where(Links.LINKS.USER_ID.eq(userId))
@@ -227,6 +227,6 @@ public class LinksComponent {
 	 * @return The next counter value.
 	 */
 	public Long getNextGlobalCounterValue() {
-		return create.nextval(DSL.sequence("global_link_counter"));
+		return create.nextval(DSL.sequence(DSL.name("global_link_counter"), Long.class));
 	}
 }

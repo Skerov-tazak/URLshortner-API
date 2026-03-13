@@ -19,7 +19,11 @@ public class RedirectController {
     @GetMapping("/redirect/{*id}")
     @Operation(summary = "Redirect to the long URL from the short URL")
     public String getLongUrl(@PathVariable @Parameter(description = "Short URL") String id) {
-        return redirectService.redirect(id);
+        String finalId = id;
+        if (id.startsWith("/")) {
+            finalId = id.substring(1);
+        }
+        return redirectService.redirect(finalId);
     }
 
 }

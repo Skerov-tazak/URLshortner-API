@@ -15,14 +15,14 @@ public class UsersComponent {
 
     private final DSLContext dsl;
 
-    public Stream<UsersRecord> listAll() {
+    public Stream<UsersRecord> streamAll() {
         return dsl
                 .selectFrom(Users.USERS)
                 .orderBy(Users.USERS.EMAIL)
                 .fetchStream();
     }
 
-    public Stream<UsersRecord> queryUsers(String email, String preferredUsername) {
+    public Stream<UsersRecord> streamUsers(String email, String preferredUsername) {
         return dsl
                 .selectFrom(Users.USERS)
                 .where(Users.USERS.EMAIL.eq(email))
@@ -31,7 +31,7 @@ public class UsersComponent {
     }
 
     // For the case when we need to check whether user exists
-    public Stream<UsersRecord> queryUsersByEmail_list(String email) {
+    public Stream<UsersRecord> streamUsersByEmail(String email) {
         return dsl
                 .selectFrom(Users.USERS)
                 .where(Users.USERS.EMAIL.eq(email))
@@ -46,7 +46,7 @@ public class UsersComponent {
                 .fetchOne();
     }
 
-    public Stream<UsersRecord> queryUsersByPreferredUsername(String preferredUsername) {
+    public Stream<UsersRecord> streamUsersByPreferredUsername(String preferredUsername) {
         return dsl
                 .selectFrom(Users.USERS)
                 .where(Users.USERS.PREFERRED_USERNAME.eq(preferredUsername))
@@ -69,6 +69,14 @@ public class UsersComponent {
                 .set(Users.USERS.GIVEN_NAME, givenName)
                 .set(Users.USERS.NAME, name)
                 .set(Users.USERS.PREFERRED_USERNAME, preferredUsername)
+                .execute();
+    }
+
+    public int updateUsername(int userId, String newUsername) {
+        return dsl
+                .update(Users.USERS)
+                .set(Users.USERS.PREFERRED_USERNAME, newUsername)
+                .where(Users.USERS.ID.eq(userId))
                 .execute();
     }
 

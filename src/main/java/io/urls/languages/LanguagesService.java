@@ -4,8 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Slf4j
 @Service
@@ -15,12 +14,10 @@ public class LanguagesService {
     private final LanguagesComponent languagesComponent;
     private final LanguagesMapper languagesMapper;
 
-    public List<Languages> listAllLanguages() {
+    public Stream<Languages> streamAllLanguages() {
         return languagesComponent
-                .listAll()
-                .stream()
-                .map(languagesMapper::fromRecord)
-                .collect(Collectors.toList());
+                .streamAll()
+                .map(languagesMapper::fromRecord);
     }
 
 }

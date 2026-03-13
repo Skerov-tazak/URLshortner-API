@@ -17,22 +17,22 @@ public class UsersService {
     private final UsersComponent usersComponent;
     private final UsersMapper usersMapper;
 
-    public Stream<Users> listAllUsers() {
+    public Stream<Users> streamAllUsers() {
         return usersComponent
-                .listAll()
+                .streamAll()
                 .map(usersMapper::fromRecord);
     }
 
-    public Stream<Users> readUsers(String email, String preferredUsername) {
+    public Stream<Users> streamUsers(String email, String preferredUsername) {
         return usersComponent
-                .queryUsers(email, preferredUsername)
+                .streamUsers(email, preferredUsername)
                 .map(usersMapper::fromRecord);
     }
 
     // Read users by preferred username
-    public Stream<Users> readUsersByPreferredUsername(String preferredUsername) {
+    public Stream<Users> streamUsersByPreferredUsername(String preferredUsername) {
         return usersComponent
-                .queryUsersByPreferredUsername(preferredUsername)
+                .streamUsersByPreferredUsername(preferredUsername)
                 .map(usersMapper::fromRecord);
     }
 
@@ -46,7 +46,7 @@ public class UsersService {
 
     // Inserts a user to db taking data from authorisation token, returns new or existing record
     public Users getOrCreateUser() {
-        if (usersComponent.queryUsersByEmail_list(JwtUtils.currentEmail()).findAny().isEmpty()) {
+        if (usersComponent.streamUsersByEmail(JwtUtils.currentEmail()).findAny().isEmpty()) {
             if (usersComponent.insertUser(
                     JwtUtils.currentEmail(),
                     JwtUtils.currentSurname(),

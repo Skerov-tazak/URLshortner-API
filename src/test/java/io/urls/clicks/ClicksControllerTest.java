@@ -14,6 +14,7 @@ import java.time.LocalDateTime;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import static org.hamcrest.Matchers.*;
 import static org.mockito.Mockito.*;
@@ -53,7 +54,7 @@ public class ClicksControllerTest {
     @WithMockUser
     void getAllClicks_shouldReturnAllClicks() throws Exception {
         // Arrange
-        when(clicksService.getAllClicks()).thenReturn(Collections.singletonList(clicks));
+        when(clicksService.streamAllClicks()).thenReturn(Stream.of(clicks));
 
         // Act & Assert
         mockMvc.perform(get("/clicks")
@@ -63,7 +64,7 @@ public class ClicksControllerTest {
                 .andExpect(jsonPath("$[0].id", is(clicks.getId())))
                 .andExpect(jsonPath("$[0].shortUrl", is(clicks.getShortUrl())));
 
-        verify(clicksService).getAllClicks();
+        verify(clicksService).streamAllClicks();
     }
 
     @Test

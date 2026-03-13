@@ -27,11 +27,11 @@ public class UsersController {
     public List<Users> queryForUsers(@RequestParam(required = false) String email,
             @RequestParam(required = false) String preferredUsername) {
         if (email == null && preferredUsername == null) {
-            return usersService.listAllUsers().collect(Collectors.toList());
+            return usersService.streamAllUsers().collect(Collectors.toList());
         }
 
         if (email == null && preferredUsername != null) {
-            return usersService.readUsersByPreferredUsername(preferredUsername).collect(Collectors.toList());
+            return usersService.streamUsersByPreferredUsername(preferredUsername).collect(Collectors.toList());
         }
 
         if (email != null && preferredUsername == null) {
@@ -45,7 +45,7 @@ public class UsersController {
             }
         }
 
-        return usersService.readUsers(email, preferredUsername).collect(Collectors.toList());
+        return usersService.streamUsers(email, preferredUsername).collect(Collectors.toList());
 
     }
 

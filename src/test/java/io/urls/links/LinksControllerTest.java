@@ -16,7 +16,10 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.time.LocalDateTime;
-import java.util.*;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Stream;
 
 import static org.hamcrest.Matchers.*;
 import static org.mockito.Mockito.*;
@@ -36,7 +39,6 @@ public class LinksControllerTest {
     private LinksService linksService;
 
     private Links link;
-    private List<Links> linksList;
     private UserLinksSummary userLinksSummary;
 
     @BeforeEach
@@ -49,8 +51,6 @@ public class LinksControllerTest {
                 .createdAt(LocalDateTime.now())
                 .build();
 
-        linksList = Collections.singletonList(link);
-
         List<LinkForSummary> summaryLinks = Collections.singletonList(
                 new LinkForSummary(1, "abc12", "https://example.com")
         );
@@ -61,7 +61,7 @@ public class LinksControllerTest {
     @WithMockUser
     void getAllLinks_shouldReturnAllLinks() throws Exception {
         // Arrange
-        when(linksService.getAllLinks()).thenReturn(linksList);
+        when(linksService.streamAllLinks()).thenReturn(Stream.of(link));
 
         // Act & Assert
         mockMvc.perform(get("/links")
@@ -72,7 +72,7 @@ public class LinksControllerTest {
                 .andExpect(jsonPath("$[0].shortUrl", is(link.getShortUrl())))
                 .andExpect(jsonPath("$[0].longUrl", is(link.getLongUrl())));
 
-        verify(linksService).getAllLinks();
+        verify(linksService).streamAllLinks();
     }
 
     @Test
@@ -81,7 +81,7 @@ public class LinksControllerTest {
         try (MockedStatic<JwtUtils> jwtUtils = Mockito.mockStatic(JwtUtils.class)) {
             // Arrange
             jwtUtils.when(JwtUtils::currentEmail).thenReturn("test@example.com");
-            when(linksService.getUsersLinks("test@example.com")).thenReturn(Optional.of(linksList));
+            when(linksService.streamUsersLinks("test@example.com")).thenReturn(Stream.of(link));
 
             // Act & Assert
             mockMvc.perform(get("/current_user_links")
@@ -91,7 +91,7 @@ public class LinksControllerTest {
                     .andExpect(jsonPath("$[0].id", is(link.getId())))
                     .andExpect(jsonPath("$[0].shortUrl", is(link.getShortUrl())));
 
-            verify(linksService).getUsersLinks("test@example.com");
+            verify(linksService).streamUsersLinks("test@example.com");
         }
     }
 
@@ -132,7 +132,7 @@ public class LinksControllerTest {
         // Arrange
         String url = "example";
         String shortened = "abc";
-        when(linksService.getFilteredUserLinks(url, shortened)).thenReturn(linksList);
+        when(linksService.streamFilteredUserLinks(url, shortened)).thenReturn(Stream.of(link));
 
         // Act & Assert
         mockMvc.perform(get("/link/filter")
@@ -143,7 +143,7 @@ public class LinksControllerTest {
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].shortUrl", is(link.getShortUrl())));
 
-        verify(linksService).getFilteredUserLinks(url, shortened);
+        verify(linksService).streamFilteredUserLinks(url, shortened);
     }
 
     @Test

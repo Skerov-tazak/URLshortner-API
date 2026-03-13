@@ -52,7 +52,7 @@ public class LinksController {
 	@GetMapping("/links")
 	@Operation(summary = "Get all links")
 	public List<Links> getAllLinks() {
-		return linksService.getAllLinks().collect(Collectors.toList());
+		return linksService.streamAllLinks().collect(Collectors.toList());
 	}
 
 	/**
@@ -77,7 +77,7 @@ public class LinksController {
 	public List<Links> getCurrentUserLinksWithStats() {
 		String email = JwtUtils.currentEmail();
 		// Call our new service method
-		return linksService.getUsersLinksWithStats(email)
+		return linksService.streamUsersLinksWithStats(email)
 				.collect(Collectors.toList());
 	}
 
@@ -105,7 +105,7 @@ public class LinksController {
 	public List<Links> getFilteredUserLinks(
 			@RequestParam(value = "url", required = false) String url,
 			@RequestParam(value = "shortened", required = false) String shortened) {
-		return linksService.getFilteredUserLinks(url, shortened).collect(Collectors.toList());
+		return linksService.streamFilteredUserLinks(url, shortened).collect(Collectors.toList());
 	}
 
 	/**
@@ -149,7 +149,7 @@ public class LinksController {
 	@Operation(summary = "Get long url from short url, searching only the user's mappings")
 	public List<Links> getUsersLinks(
 			@RequestParam(value = "email") String email) {
-		List<Links> links = linksService.getUsersLinks(email).collect(Collectors.toList());
+		List<Links> links = linksService.streamUsersLinks(email).collect(Collectors.toList());
 		if (links.isEmpty()) {
 			throw new ResourceNotFoundException("User link not found.");
 		}

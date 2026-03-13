@@ -23,10 +23,6 @@ import java.util.stream.Stream;
 * @params: none
 * @returns: Stream<ClicksRecord> - lazy stream of all click records ordered by ID.
 *
-* getAllClicks()
-* @params: none
-* @returns: List<ClicksRecord> - collects the stream into a list of all clicks.
-*
 * getTotalClicksCount()
 * @params: none
 * @returns: long - total number of clicks in the database.
@@ -34,10 +30,6 @@ import java.util.stream.Stream;
 * streamClicksByShortUrl(String shortUrl)
 * @params: shortUrl - shortened URL to filter by.
 * @returns: Stream<ClicksRecord> - lazy stream of clicks for the specified URL, ordered by ID.
-*
-* getClicksByShortUrl(String shortUrl)
-* @params: shortUrl - shortened URL to filter by.
-* @returns: List<ClicksRecord> - collects the stream into a list of clicks for the specified URL.
 *
 * insertClick(String shortUrl)
 * @params: shortUrl - shortened URL to record a click for.
