@@ -2,18 +2,7 @@ package io.urls.links;
 
 import java.util.List;
 import java.util.Map;
-<<<<<<< HEAD
-<<<<<<< HEAD
-=======
 import java.util.stream.Stream;
->>>>>>> e97a7b8 (New database, better clicks)
-=======
-import java.util.stream.Collectors;
-<<<<<<< HEAD
->>>>>>> b024f42 (Changed lists into streams, added custom link prefix)
-=======
-import java.util.stream.Stream;
->>>>>>> 293e05d (FULLY FUNCTIONAL USERNAMESPACES AND NAME CHANGES)
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
