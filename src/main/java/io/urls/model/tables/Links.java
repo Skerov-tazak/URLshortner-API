@@ -4,15 +4,10 @@
 package io.urls.model.tables;
 
 
-<<<<<<< HEAD
-import io.urls.model.Keys;
-import io.urls.model.Public;
-=======
 import io.urls.model.Indexes;
 import io.urls.model.Keys;
 import io.urls.model.Public;
 import io.urls.model.enums.LinkType;
->>>>>>> e97a7b8 (New database, better clicks)
 import io.urls.model.tables.records.LinksRecord;
 
 import java.time.LocalDateTime;
@@ -22,14 +17,6 @@ import java.util.function.Function;
 
 import org.jooq.Field;
 import org.jooq.ForeignKey;
-<<<<<<< HEAD
-import org.jooq.Function5;
-import org.jooq.Identity;
-import org.jooq.Name;
-import org.jooq.Record;
-import org.jooq.Records;
-import org.jooq.Row5;
-=======
 import org.jooq.Function6;
 import org.jooq.Identity;
 import org.jooq.Index;
@@ -37,7 +24,6 @@ import org.jooq.Name;
 import org.jooq.Record;
 import org.jooq.Records;
 import org.jooq.Row6;
->>>>>>> e97a7b8 (New database, better clicks)
 import org.jooq.Schema;
 import org.jooq.SelectField;
 import org.jooq.Table;
@@ -95,14 +81,11 @@ public class Links extends TableImpl<LinksRecord> {
      */
     public final TableField<LinksRecord, Integer> USER_ID = createField(DSL.name("user_id"), SQLDataType.INTEGER, this, "");
 
-<<<<<<< HEAD
-=======
     /**
      * The column <code>public.links.status</code>.
      */
     public final TableField<LinksRecord, LinkType> STATUS = createField(DSL.name("status"), SQLDataType.VARCHAR.nullable(false).defaultValue(DSL.field("'random'::link_type", SQLDataType.VARCHAR)).asEnumDataType(io.urls.model.enums.LinkType.class), this, "");
 
->>>>>>> e97a7b8 (New database, better clicks)
     private Links(Name alias, Table<LinksRecord> aliased) {
         this(alias, aliased, null);
     }
@@ -142,14 +125,11 @@ public class Links extends TableImpl<LinksRecord> {
     }
 
     @Override
-<<<<<<< HEAD
-=======
     public List<Index> getIndexes() {
         return Arrays.asList(Indexes.IDX_USER_SPECIAL_LINKS);
     }
 
     @Override
->>>>>>> e97a7b8 (New database, better clicks)
     public Identity<LinksRecord, Integer> getIdentity() {
         return (Identity<LinksRecord, Integer>) super.getIdentity();
     }
@@ -221,31 +201,18 @@ public class Links extends TableImpl<LinksRecord> {
     }
 
     // -------------------------------------------------------------------------
-<<<<<<< HEAD
-    // Row5 type methods
-    // -------------------------------------------------------------------------
-
-    @Override
-    public Row5<Integer, String, String, LocalDateTime, Integer> fieldsRow() {
-        return (Row5) super.fieldsRow();
-=======
     // Row6 type methods
     // -------------------------------------------------------------------------
 
     @Override
     public Row6<Integer, String, String, LocalDateTime, Integer, LinkType> fieldsRow() {
         return (Row6) super.fieldsRow();
->>>>>>> e97a7b8 (New database, better clicks)
     }
 
     /**
      * Convenience mapping calling {@link SelectField#convertFrom(Function)}.
      */
-<<<<<<< HEAD
-    public <U> SelectField<U> mapping(Function5<? super Integer, ? super String, ? super String, ? super LocalDateTime, ? super Integer, ? extends U> from) {
-=======
     public <U> SelectField<U> mapping(Function6<? super Integer, ? super String, ? super String, ? super LocalDateTime, ? super Integer, ? super LinkType, ? extends U> from) {
->>>>>>> e97a7b8 (New database, better clicks)
         return convertFrom(Records.mapping(from));
     }
 
@@ -253,11 +220,7 @@ public class Links extends TableImpl<LinksRecord> {
      * Convenience mapping calling {@link SelectField#convertFrom(Class,
      * Function)}.
      */
-<<<<<<< HEAD
-    public <U> SelectField<U> mapping(Class<U> toType, Function5<? super Integer, ? super String, ? super String, ? super LocalDateTime, ? super Integer, ? extends U> from) {
-=======
     public <U> SelectField<U> mapping(Class<U> toType, Function6<? super Integer, ? super String, ? super String, ? super LocalDateTime, ? super Integer, ? super LinkType, ? extends U> from) {
->>>>>>> e97a7b8 (New database, better clicks)
         return convertFrom(toType, Records.mapping(from));
     }
 }

@@ -138,7 +138,7 @@ public class Users extends TableImpl<UsersRecord> {
 
     @Override
     public List<UniqueKey<UsersRecord>> getUniqueKeys() {
-        return Arrays.asList(Keys.USERS_EMAIL_KEY);
+        return Arrays.asList(Keys.USERS_EMAIL_KEY, Keys.USERS_PREFERRED_USERNAME_KEY);
     }
 
     @Override

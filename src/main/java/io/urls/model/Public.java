@@ -5,10 +5,7 @@ package io.urls.model;
 
 
 import io.urls.model.tables.Clicks;
-<<<<<<< HEAD
 import io.urls.model.tables.FlywaySchemaHistory;
-=======
->>>>>>> e97a7b8 (New database, better clicks)
 import io.urls.model.tables.Languages;
 import io.urls.model.tables.Links;
 import io.urls.model.tables.Users;
@@ -17,6 +14,7 @@ import java.util.Arrays;
 import java.util.List;
 
 import org.jooq.Catalog;
+import org.jooq.Sequence;
 import org.jooq.Table;
 import org.jooq.impl.SchemaImpl;
 
@@ -40,14 +38,11 @@ public class Public extends SchemaImpl {
     public final Clicks CLICKS = Clicks.CLICKS;
 
     /**
-<<<<<<< HEAD
      * The table <code>public.flyway_schema_history</code>.
      */
     public final FlywaySchemaHistory FLYWAY_SCHEMA_HISTORY = FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY;
 
     /**
-=======
->>>>>>> e97a7b8 (New database, better clicks)
      * The table <code>public.languages</code>.
      */
     public final Languages LANGUAGES = Languages.LANGUAGES;
@@ -76,13 +71,17 @@ public class Public extends SchemaImpl {
     }
 
     @Override
+    public final List<Sequence<?>> getSequences() {
+        return Arrays.asList(
+            Sequences.GLOBAL_LINK_COUNTER
+        );
+    }
+
+    @Override
     public final List<Table<?>> getTables() {
         return Arrays.asList(
             Clicks.CLICKS,
-<<<<<<< HEAD
             FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY,
-=======
->>>>>>> e97a7b8 (New database, better clicks)
             Languages.LANGUAGES,
             Links.LINKS,
             Users.USERS

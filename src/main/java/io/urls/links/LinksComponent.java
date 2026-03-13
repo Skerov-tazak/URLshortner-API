@@ -7,7 +7,7 @@ import io.urls.model.tables.records.LinksRecord;
 import lombok.RequiredArgsConstructor;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
-import org.jooq.Record; // <-- NEW IMPORT
+import org.jooq.Record;
 import org.jooq.impl.DSL;
 
 import java.util.stream.Stream;
@@ -82,7 +82,7 @@ public class LinksComponent {
 	 * @return The LinksRecord.
 	 * @throws IndexOutOfBoundsException if the link is not found.
 	 */
-	// Singular return type since one user can't have multiple short urls that are
+	// Singular return type since no one can have multiple short urls that are
 	// equal to one another
 	public LinksRecord getLinksByUserAndShortUrl(int userId, String shortUrl) {
 		return create
@@ -219,5 +219,14 @@ public class LinksComponent {
 								.where(Clicks.CLICKS.SHORT_URL.eq(Links.LINKS.SHORT_URL)))
 				.and(Links.LINKS.USER_ID.eq(userId))
 				.execute();
+	}
+
+	/**
+	 * Increments and returns the next value of the global link counter sequence.
+	 * 
+	 * @return The next counter value.
+	 */
+	public Long getNextGlobalCounterValue() {
+		return create.nextval(DSL.sequence("global_link_counter"));
 	}
 }

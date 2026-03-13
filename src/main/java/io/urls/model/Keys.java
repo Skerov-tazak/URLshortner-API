@@ -5,18 +5,12 @@ package io.urls.model;
 
 
 import io.urls.model.tables.Clicks;
-<<<<<<< HEAD
 import io.urls.model.tables.FlywaySchemaHistory;
-=======
->>>>>>> e97a7b8 (New database, better clicks)
 import io.urls.model.tables.Languages;
 import io.urls.model.tables.Links;
 import io.urls.model.tables.Users;
 import io.urls.model.tables.records.ClicksRecord;
-<<<<<<< HEAD
 import io.urls.model.tables.records.FlywaySchemaHistoryRecord;
-=======
->>>>>>> e97a7b8 (New database, better clicks)
 import io.urls.model.tables.records.LanguagesRecord;
 import io.urls.model.tables.records.LinksRecord;
 import io.urls.model.tables.records.UsersRecord;
@@ -40,15 +34,13 @@ public class Keys {
     // -------------------------------------------------------------------------
 
     public static final UniqueKey<ClicksRecord> CLICKS_PKEY = Internal.createUniqueKey(Clicks.CLICKS, DSL.name("clicks_pkey"), new TableField[] { Clicks.CLICKS.ID }, true);
-<<<<<<< HEAD
     public static final UniqueKey<FlywaySchemaHistoryRecord> FLYWAY_SCHEMA_HISTORY_PK = Internal.createUniqueKey(FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY, DSL.name("flyway_schema_history_pk"), new TableField[] { FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY.INSTALLED_RANK }, true);
-=======
->>>>>>> e97a7b8 (New database, better clicks)
     public static final UniqueKey<LanguagesRecord> LANGUAGES_PKEY = Internal.createUniqueKey(Languages.LANGUAGES, DSL.name("languages_pkey"), new TableField[] { Languages.LANGUAGES.CODE }, true);
     public static final UniqueKey<LinksRecord> LINKS_PKEY = Internal.createUniqueKey(Links.LINKS, DSL.name("links_pkey"), new TableField[] { Links.LINKS.ID }, true);
     public static final UniqueKey<LinksRecord> LINKS_SHORT_URL_KEY = Internal.createUniqueKey(Links.LINKS, DSL.name("links_short_url_key"), new TableField[] { Links.LINKS.SHORT_URL }, true);
     public static final UniqueKey<UsersRecord> USERS_EMAIL_KEY = Internal.createUniqueKey(Users.USERS, DSL.name("users_email_key"), new TableField[] { Users.USERS.EMAIL }, true);
     public static final UniqueKey<UsersRecord> USERS_PKEY = Internal.createUniqueKey(Users.USERS, DSL.name("users_pkey"), new TableField[] { Users.USERS.ID }, true);
+    public static final UniqueKey<UsersRecord> USERS_PREFERRED_USERNAME_KEY = Internal.createUniqueKey(Users.USERS, DSL.name("users_preferred_username_key"), new TableField[] { Users.USERS.PREFERRED_USERNAME }, true);
 
     // -------------------------------------------------------------------------
     // FOREIGN KEY definitions
