@@ -172,7 +172,8 @@ public class LinksComponentTest {
         // Arrange
         when(create.selectFrom(io.urls.model.tables.Links.LINKS)).thenReturn(selectWhereStep);
         when(selectWhereStep.where(io.urls.model.tables.Links.LINKS.USER_ID.eq(userId))).thenReturn(selectConditionStep);
-        when(selectConditionStep.stream()).thenReturn(List.of(linksRecord).stream());
+        when(selectConditionStep.fetch()).thenReturn(result);
+        when(result.stream()).thenReturn(List.of(linksRecord).stream());
 
         // Act
         Stream<LinksRecord> stream = linksComponent.streamAllUsersLinks(userId);

@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -20,45 +21,51 @@ import java.util.stream.Collectors;
 @SecurityRequirement(name = OpenApiConfig.AUTHORIZATION)
 public class UsersController {
 
-    private final UsersService usersService;
+	private final UsersService usersService;
 
-    @GetMapping("/users")
-    @Operation(summary = "Query all users")
-    public List<Users> queryForUsers(@RequestParam(required = false) String email,
-            @RequestParam(required = false) String preferredUsername) {
-        if (email == null && preferredUsername == null) {
-            return usersService.streamAllUsers().collect(Collectors.toList());
-        }
+	@GetMapping("/users")
+	@Operation(summary = "Query all users")
+	public List<Users> queryForUsers(@RequestParam(required = false) String email,
+			@RequestParam(required = false) String preferredUsername) {
+		if (email == null && preferredUsername == null) {
+			return usersService.streamAllUsers().collect(Collectors.toList());
+		}
 
-        if (email == null && preferredUsername != null) {
-            return usersService.streamUsersByPreferredUsername(preferredUsername).collect(Collectors.toList());
-        }
+		if (email == null && preferredUsername != null) {
+			return usersService.streamUsersByPreferredUsername(preferredUsername).collect(Collectors.toList());
+		}
 
-        if (email != null && preferredUsername == null) {
-            // Explicit conversion to list since there can only be one record
-            // with a given email
-            try {
-                Users user = usersService.readUserByEmail(email);
-                return user != null ? List.of(user) : List.of();
-            } catch (Exception e) {
-                return List.of();
-            }
-        }
+		if (email != null && preferredUsername == null) {
+			// Explicit conversion to list since there can only be one record
+			// with a given email
+			try {
+				Users user = usersService.readUserByEmail(email);
+				return user != null ? List.of(user) : List.of();
+			} catch (Exception e) {
+				return List.of();
+			}
+		}
 
-        return usersService.streamUsers(email, preferredUsername).collect(Collectors.toList());
+		return usersService.streamUsers(email, preferredUsername).collect(Collectors.toList());
 
-    }
+	}
 
-    @GetMapping("/users/{id}")
-    @Operation(summary = "Retrieve single user data by id")
-    public Users retrieveUserById(@PathVariable int id) {
-        return usersService.readUserById(id);
-    }
+	@GetMapping("/users/{id}")
+	@Operation(summary = "Retrieve single user data by id")
+	public Users retrieveUserById(@PathVariable int id) {
+		return usersService.readUserById(id);
+	}
 
-    @PostMapping("/users")
-    @Operation(summary = "Insert currently logged user into database")
-    public Users register() {
-        return usersService.getOrCreateUser();
-    }
+	@PostMapping("/users")
+	@Operation(summary = "Insert currently logged user into database")
+	public Users register() {
+		return usersService.getOrCreateUser();
+	}
+
+	@PutMapping("/users/me/username")
+	@Operation(summary = "Update currently logged user's username")
+	public Users updateUsername(@RequestParam String newUsername) {
+		return usersService.updateUsername(newUsername);
+	}
 
 }

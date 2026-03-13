@@ -401,12 +401,12 @@ public class LinksService {
 			throw new ResourceNotFoundException("User is not registered");
 		}
 
-		var links = linksComponent
-				.streamAllUsersLinks(userId)
-				.map(linksMapper::fromRecordForSummary)
-				.collect(Collectors.toList());
-		var summary = new UserLinksSummary(userId, links);
-		return Optional.of(summary);
+		try (Stream<LinksRecord> s = linksComponent.streamAllUsersLinks(userId)) {
+			var links = s.map(linksMapper::fromRecordForSummary)
+					.collect(Collectors.toList());
+			var summary = new UserLinksSummary(userId, links);
+			return Optional.of(summary);
+		}
 	}
 
 	/**
@@ -487,12 +487,15 @@ public class LinksService {
 	// supports it.
 	private Stream<Links> streamMatchingLinks(Pattern urlPattern, Pattern shortenedPattern) {
 		String currentEmail = JwtUtils.currentEmail();
-		return streamAllLinks()
-				.filter(links -> usersService.readUserById(links.getUserId())
-						.getEmail()
-						.equals(currentEmail))
-				.filter(links -> urlPattern.matcher(links.getLongUrl()).matches())
-				.filter(links -> shortenedPattern.matcher(links.getShortUrl()).matches());
+		try (Stream<Links> allLinks = streamAllLinks()) {
+			return allLinks
+					.filter(links -> usersService.readUserById(links.getUserId())
+							.getEmail()
+							.equals(currentEmail))
+					.filter(links -> urlPattern.matcher(links.getLongUrl()).matches())
+					.filter(links -> shortenedPattern.matcher(links.getShortUrl()).matches())
+					.collect(Collectors.toList()).stream(); // Collect to break dependency on lazy connection
+		}
 	}
 
 	/**
@@ -513,16 +516,22 @@ public class LinksService {
 			return Optional.empty();
 		}
 
-		List<Links> userLinks = streamUsersLinks(email).toList();
-		List<String> shortUrls = linksComponent
-				.streamAllUsersLinks(userId)
-				.map(linksMapper::shortUrlFromRecord)
-				.collect(Collectors.toList());
+		List<Links> userLinks;
+		try (Stream<Links> s = streamUsersLinks(email)) {
+			userLinks = s.toList();
+		}
+
+		List<String> shortUrls;
+		try (Stream<LinksRecord> s = linksComponent.streamAllUsersLinks(userId)) {
+			shortUrls = s.map(linksMapper::shortUrlFromRecord)
+					.collect(Collectors.toList());
+		}
 
 		Map<String, Pair<Links, List<Clicks>>> linksAndClicks = new HashMap<>();
 		for (int i = 0; i < userLinks.size(); i++) {
-			Stream<Clicks> clicks = clicksService.streamClicksByShortUrl(shortUrls.get(i));
-			linksAndClicks.put(shortUrls.get(i), Pair.of(userLinks.get(i), clicks.toList()));
+			try (Stream<Clicks> clicks = clicksService.streamClicksByShortUrl(shortUrls.get(i))) {
+				linksAndClicks.put(shortUrls.get(i), Pair.of(userLinks.get(i), clicks.toList()));
+			}
 		}
 
 		return Optional.of(linksAndClicks);
@@ -549,12 +558,13 @@ public class LinksService {
 		Links link = linkOpt.get();
 
 		// Get all clicks associated with this short URL
-		Stream<Clicks> clicks = clicksService.streamClicksByShortUrl(shortUrl);
-
-		// Since we need to use the stream twice (count and max), we collect it or
-		// re-query.
-		// For small number of clicks, collecting to a list is fine.
-		List<Clicks> clicksList = clicks.toList();
+		List<Clicks> clicksList;
+		try (Stream<Clicks> clicks = clicksService.streamClicksByShortUrl(shortUrl)) {
+			// Since we need to use the stream twice (count and max), we collect it or
+			// re-query.
+			// For small number of clicks, collecting to a list is fine.
+			clicksList = clicks.toList();
+		}
 
 		// Count the number of clicks
 		int clicksCount = clicksList.size();

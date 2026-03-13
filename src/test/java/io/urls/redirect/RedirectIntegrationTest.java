@@ -48,7 +48,7 @@ public class RedirectIntegrationTest {
             jwtUtils.when(JwtUtils::currentPreferredUsername).thenReturn("potato");
 
             String longUrl = "https://www.google.com";
-            String customShortUrl = "potato/fries";
+            String customShortUrl = "potato/fries" + System.nanoTime();
             
             // Insert the link manually through service
             String insertedUrl = linksService.insertShortLink(longUrl, customShortUrl, true, LinkType.custom);
@@ -79,7 +79,7 @@ public class RedirectIntegrationTest {
             jwtUtils.when(JwtUtils::currentPreferredUsername).thenReturn("admin");
 
             String longUrl = "https://deep.link.com";
-            String deepShortUrl = "admin/very/deep/path";
+            String deepShortUrl = "admin/very/deep/path" + System.nanoTime();
             
             linksService.insertShortLink(longUrl, deepShortUrl, true, LinkType.custom);
 
@@ -101,7 +101,7 @@ public class RedirectIntegrationTest {
             jwtUtils.when(JwtUtils::currentPreferredUsername).thenReturn("user");
 
             String longUrl = "https://simple.link.com";
-            String simpleShortUrl = "abc12"; // No slash here
+            String simpleShortUrl = "abc" + System.nanoTime(); // No slash here
             
             // Insert as random link so no username is prepended
             linksService.insertShortLink(longUrl, simpleShortUrl, true, LinkType.random);
@@ -112,4 +112,28 @@ public class RedirectIntegrationTest {
                     .andExpect(content().string(longUrl));
         }
     }
+
+    @Test
+    @WithMockUser
+    public void redirect_withTrailingSlash_shouldWorkCorrectly() throws Exception {
+        try (MockedStatic<JwtUtils> jwtUtils = Mockito.mockStatic(JwtUtils.class)) {
+            jwtUtils.when(JwtUtils::currentEmail).thenReturn("user2@example.com");
+            jwtUtils.when(JwtUtils::currentGivenName).thenReturn("User");
+            jwtUtils.when(JwtUtils::currentSurname).thenReturn("Two");
+            jwtUtils.when(JwtUtils::currentName).thenReturn("User Two");
+            jwtUtils.when(JwtUtils::currentPreferredUsername).thenReturn("user2");
+
+            String longUrl = "https://trailing-slash.com";
+            String shortUrlWithTrailingSlash = "user2/path/" + System.nanoTime() + "/";
+
+            linksService.insertShortLink(longUrl, shortUrlWithTrailingSlash, true, LinkType.custom);
+
+            // MockMvc might behave differently than a real server regarding trailing slashes
+            this.mockMvc.perform(get("/redirect/" + shortUrlWithTrailingSlash))
+                    .andDo(print())
+                    .andExpect(status().isOk())
+                    .andExpect(content().string(longUrl));
+        }
+    }
 }
+

@@ -143,22 +143,28 @@ public class ClicksService {
             clicksComponent.streamClicksFromLastDayByUrl(shortUrl);
 =======
 	public Map<Integer, Integer> getLastDayActivity(String shortUrl) {
+<<<<<<< HEAD
 		// Get raw click data from the last 24 hours
 		Stream<ClicksRecord> clicks = shortUrl == null ? clicksComponent.streamClicksFromLastDay()
 				: clicksComponent.streamClicksFromLastDayByUrl(shortUrl);
 >>>>>>> b024f42 (Changed lists into streams, added custom link prefix)
 
+=======
+>>>>>>> 05d9ba0 (testing username changing)
 		// Initialize map with all 24 hours set to 0
 		Map<Integer, Integer> activity = new HashMap<>();
 		for (int i = 0; i < 24; i++) {
 			activity.put(i, 0);
 		}
 
-		// Aggregate clicks by hour
-		clicks.forEach(record -> {
-			int hour = record.getClickedAt().getHour();
-			activity.put(hour, activity.get(hour) + 1);
-		});
+		// Aggregate clicks by hour using try-with-resources to ensure the stream is closed
+		try (Stream<ClicksRecord> clicks = shortUrl == null ? clicksComponent.streamClicksFromLastDay()
+				: clicksComponent.streamClicksFromLastDayByUrl(shortUrl)) {
+			clicks.forEach(record -> {
+				int hour = record.getClickedAt().getHour();
+				activity.put(hour, activity.get(hour) + 1);
+			});
+		}
 
 		return activity;
 	}

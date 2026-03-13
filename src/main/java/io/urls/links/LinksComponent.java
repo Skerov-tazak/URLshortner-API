@@ -187,6 +187,7 @@ public class LinksComponent {
 		return create
 				.selectFrom(Links.LINKS)
 				.where(Links.LINKS.USER_ID.eq(userId))
+				.fetch()
 				.stream();
 	}
 
