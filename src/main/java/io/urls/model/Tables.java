@@ -5,7 +5,10 @@ package io.urls.model;
 
 
 import io.urls.model.tables.Clicks;
+<<<<<<< HEAD
 import io.urls.model.tables.FlywaySchemaHistory;
+=======
+>>>>>>> e97a7b8 (New database, better clicks)
 import io.urls.model.tables.Languages;
 import io.urls.model.tables.Links;
 import io.urls.model.tables.Users;
@@ -23,11 +26,14 @@ public class Tables {
     public static final Clicks CLICKS = Clicks.CLICKS;
 
     /**
+<<<<<<< HEAD
      * The table <code>public.flyway_schema_history</code>.
      */
     public static final FlywaySchemaHistory FLYWAY_SCHEMA_HISTORY = FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY;
 
     /**
+=======
+>>>>>>> e97a7b8 (New database, better clicks)
      * The table <code>public.languages</code>.
      */
     public static final Languages LANGUAGES = Languages.LANGUAGES;

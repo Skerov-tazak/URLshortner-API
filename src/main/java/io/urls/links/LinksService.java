@@ -7,6 +7,10 @@ import java.time.LocalDateTime;
 import java.util.*;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+<<<<<<< HEAD
+=======
+import java.util.stream.Stream;
+>>>>>>> e97a7b8 (New database, better clicks)
 
 import io.urls.links.user.summary.UserLinksSummary;
 import org.flywaydb.core.internal.util.Pair;
@@ -301,8 +305,13 @@ public class LinksService {
 
         Map<String, Pair<Links, List<Clicks>>> linksAndClicks = new HashMap<>();
         for (int i = 0; i < userLinks.size(); i++) {
+<<<<<<< HEAD
             List<Clicks> clicks = clicksService.getClicksByShortUrl(shortUrls.get(i));
             linksAndClicks.put(shortUrls.get(i), Pair.of(userLinks.get(i), clicks));
+=======
+            Stream<Clicks> clicks = clicksService.getClicksByShortUrl(shortUrls.get(i));
+            linksAndClicks.put(shortUrls.get(i), Pair.of(userLinks.get(i), clicks.toList()));
+>>>>>>> e97a7b8 (New database, better clicks)
         }
 
         return Optional.of(linksAndClicks);
@@ -351,6 +360,7 @@ public class LinksService {
         Links link = linkOpt.get();
 
         // Get all clicks associated with this short URL
+<<<<<<< HEAD
         List<Clicks> clicks = clicksService.getClicksByShortUrl(shortUrl);
 
         // Count the number of clicks
@@ -358,6 +368,15 @@ public class LinksService {
 
         // Find the most recent click date, or null if there are no clicks
         LocalDateTime lastClickDate = clicks.stream()
+=======
+        Stream<Clicks> clicks = clicksService.getClicksByShortUrl(shortUrl);
+
+        // Count the number of clicks
+        int clicksCount = (int) clicks.count();
+
+        // Find the most recent click date, or null if there are no clicks
+        LocalDateTime lastClickDate = clicks
+>>>>>>> e97a7b8 (New database, better clicks)
             .map(Clicks::getClickedAt)
             .max(LocalDateTime::compareTo)
             .orElse(null);

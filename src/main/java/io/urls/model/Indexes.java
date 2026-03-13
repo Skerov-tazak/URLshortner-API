@@ -4,7 +4,11 @@
 package io.urls.model;
 
 
+<<<<<<< HEAD
 import io.urls.model.tables.FlywaySchemaHistory;
+=======
+import io.urls.model.tables.Links;
+>>>>>>> e97a7b8 (New database, better clicks)
 
 import org.jooq.Index;
 import org.jooq.OrderField;
@@ -22,5 +26,9 @@ public class Indexes {
     // INDEX definitions
     // -------------------------------------------------------------------------
 
+<<<<<<< HEAD
     public static final Index FLYWAY_SCHEMA_HISTORY_S_IDX = Internal.createIndex(DSL.name("flyway_schema_history_s_idx"), FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY, new OrderField[] { FlywaySchemaHistory.FLYWAY_SCHEMA_HISTORY.SUCCESS }, false);
+=======
+    public static final Index IDX_USER_SPECIAL_LINKS = Internal.createIndex(DSL.name("idx_user_special_links"), Links.LINKS, new OrderField[] { Links.LINKS.USER_ID }, false);
+>>>>>>> e97a7b8 (New database, better clicks)
 }
