@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Tag(name = "Users", description = "Handle users")
@@ -73,7 +72,6 @@ public class UsersController {
 	@Operation(summary = "Update currently logged user's username")
 	public synchronized Users updateUsername(@RequestParam String newUsername) {
 		String currentUserName = usersService.getOrCreateUser().getPreferredUsername();
-		System.out.println("USER " + currentUserName + " CHANGED TO: " + newUsername);
 		return usersService.updateUsername(newUsername);
 	}
 

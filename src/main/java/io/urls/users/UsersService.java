@@ -70,7 +70,6 @@ public class UsersService {
 
 	public Users updateUsername(String newUsername) {
 		Users currentUser = getOrCreateUser();
-		System.out.println("USER" + currentUser.getPreferredUsername() + " ID = " + currentUser.getId());
 
 		// If it's already the same, do nothing
 		if (currentUser.getPreferredUsername().equals(newUsername)) {
@@ -79,7 +78,6 @@ public class UsersService {
 
 		// Check if new name is taken
 		if (usersComponent.existsByPreferredUsername(newUsername)) {
-			System.out.println("ILLEGAL USERNAME " + currentUser.getPreferredUsername() + " TO: " + newUsername);
 			throw new ResourceAlreadyReservedException("Username is already taken");
 		}
 
