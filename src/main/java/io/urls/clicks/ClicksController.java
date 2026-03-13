@@ -2,6 +2,7 @@ package io.urls.clicks;
 
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -53,6 +54,7 @@ public class ClicksController {
     public List<Clicks> getAllClicks() {
 <<<<<<< HEAD
 <<<<<<< HEAD
+<<<<<<< HEAD
         return clicksService.getAllClicks();
 =======
         return clicksService.getAllClicks().toList();
@@ -60,6 +62,11 @@ public class ClicksController {
 =======
         return clicksService.streamAllClicks().toList();
 >>>>>>> 1e86aba (Functional with new features)
+=======
+        try (Stream<Clicks> s = clicksService.streamAllClicks()) {
+            return s.toList();
+        }
+>>>>>>> 293e05d (FULLY FUNCTIONAL USERNAMESPACES AND NAME CHANGES)
     }
 
     @GetMapping("/clicks/total")

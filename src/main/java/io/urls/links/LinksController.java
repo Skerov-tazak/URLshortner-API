@@ -9,7 +9,11 @@ import java.util.stream.Stream;
 >>>>>>> e97a7b8 (New database, better clicks)
 =======
 import java.util.stream.Collectors;
+<<<<<<< HEAD
 >>>>>>> b024f42 (Changed lists into streams, added custom link prefix)
+=======
+import java.util.stream.Stream;
+>>>>>>> 293e05d (FULLY FUNCTIONAL USERNAMESPACES AND NAME CHANGES)
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
@@ -52,7 +56,9 @@ public class LinksController {
 	@GetMapping("/links")
 	@Operation(summary = "Get all links")
 	public List<Links> getAllLinks() {
-		return linksService.streamAllLinks().collect(Collectors.toList());
+		try (Stream<Links> s = linksService.streamAllLinks()) {
+			return s.toList();
+		}
 	}
 
 	/**
@@ -77,8 +83,9 @@ public class LinksController {
 	public List<Links> getCurrentUserLinksWithStats() {
 		String email = JwtUtils.currentEmail();
 		// Call our new service method
-		return linksService.streamUsersLinksWithStats(email)
-				.collect(Collectors.toList());
+		try (Stream<Links> s = linksService.streamUsersLinksWithStats(email)) {
+			return s.toList();
+		}
 	}
 
 	/**
@@ -105,7 +112,9 @@ public class LinksController {
 	public List<Links> getFilteredUserLinks(
 			@RequestParam(value = "url", required = false) String url,
 			@RequestParam(value = "shortened", required = false) String shortened) {
-		return linksService.streamFilteredUserLinks(url, shortened).collect(Collectors.toList());
+		try (Stream<Links> s = linksService.streamFilteredUserLinks(url, shortened)) {
+			return s.toList();
+		}
 	}
 
 	/**
@@ -149,11 +158,13 @@ public class LinksController {
 	@Operation(summary = "Get long url from short url, searching only the user's mappings")
 	public List<Links> getUsersLinks(
 			@RequestParam(value = "email") String email) {
-		List<Links> links = linksService.streamUsersLinks(email).collect(Collectors.toList());
-		if (links.isEmpty()) {
-			throw new ResourceNotFoundException("User link not found.");
+		try (Stream<Links> s = linksService.streamUsersLinks(email)) {
+			List<Links> links = s.toList();
+			if (links.isEmpty()) {
+				throw new ResourceNotFoundException("User link not found.");
+			}
+			return links;
 		}
-		return links;
 	}
 
 	/**

@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Tag(name = "Languages", description = "Handle languages")
 @RestController
@@ -22,7 +23,9 @@ public class LanguagesController {
     @GetMapping("/languages")
     @Operation(summary = "Languages list")
     public List<Languages> queryForLanguages() {
-        return languagesService.streamAllLanguages().collect(Collectors.toList());
+        try (Stream<Languages> s = languagesService.streamAllLanguages()) {
+            return s.toList();
+        }
     }
 
 }

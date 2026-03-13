@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Tag(name = "Users", description = "Handle users")
 @RestController
@@ -25,14 +26,18 @@ public class UsersController {
 
 	@GetMapping("/users")
 	@Operation(summary = "Query all users")
-	public List<Users> queryForUsers(@RequestParam(required = false) String email,
+	public synchronized List<Users> queryForUsers(@RequestParam(required = false) String email,
 			@RequestParam(required = false) String preferredUsername) {
 		if (email == null && preferredUsername == null) {
-			return usersService.streamAllUsers().collect(Collectors.toList());
+			try (Stream<Users> s = usersService.streamAllUsers()) {
+				return s.toList();
+			}
 		}
 
 		if (email == null && preferredUsername != null) {
-			return usersService.streamUsersByPreferredUsername(preferredUsername).collect(Collectors.toList());
+			try (Stream<Users> s = usersService.streamUsersByPreferredUsername(preferredUsername)) {
+				return s.toList();
+			}
 		}
 
 		if (email != null && preferredUsername == null) {
@@ -46,25 +51,29 @@ public class UsersController {
 			}
 		}
 
-		return usersService.streamUsers(email, preferredUsername).collect(Collectors.toList());
+		try (Stream<Users> s = usersService.streamUsers(email, preferredUsername)) {
+			return s.toList();
+		}
 
 	}
 
 	@GetMapping("/users/{id}")
 	@Operation(summary = "Retrieve single user data by id")
-	public Users retrieveUserById(@PathVariable int id) {
+	public synchronized Users retrieveUserById(@PathVariable int id) {
 		return usersService.readUserById(id);
 	}
 
 	@PostMapping("/users")
 	@Operation(summary = "Insert currently logged user into database")
-	public Users register() {
+	public synchronized Users register() {
 		return usersService.getOrCreateUser();
 	}
 
 	@PutMapping("/users/me/username")
 	@Operation(summary = "Update currently logged user's username")
-	public Users updateUsername(@RequestParam String newUsername) {
+	public synchronized Users updateUsername(@RequestParam String newUsername) {
+		String currentUserName = usersService.getOrCreateUser().getPreferredUsername();
+		System.out.println("USER " + currentUserName + " CHANGED TO: " + newUsername);
 		return usersService.updateUsername(newUsername);
 	}
 

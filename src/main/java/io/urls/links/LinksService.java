@@ -402,10 +402,7 @@ public class LinksService {
 		}
 
 		try (Stream<LinksRecord> s = linksComponent.streamAllUsersLinks(userId)) {
-			var links = s.map(linksMapper::fromRecordForSummary)
-					.collect(Collectors.toList());
-			var summary = new UserLinksSummary(userId, links);
-			return Optional.of(summary);
+			return Optional.of(new UserLinksSummary(userId, s.map(linksMapper::fromRecordForSummary).toList()));
 		}
 	}
 
@@ -494,7 +491,7 @@ public class LinksService {
 							.equals(currentEmail))
 					.filter(links -> urlPattern.matcher(links.getLongUrl()).matches())
 					.filter(links -> shortenedPattern.matcher(links.getShortUrl()).matches())
-					.collect(Collectors.toList()).stream(); // Collect to break dependency on lazy connection
+					.toList().stream(); // Collect to break dependency on lazy connection
 		}
 	}
 
@@ -524,7 +521,7 @@ public class LinksService {
 		List<String> shortUrls;
 		try (Stream<LinksRecord> s = linksComponent.streamAllUsersLinks(userId)) {
 			shortUrls = s.map(linksMapper::shortUrlFromRecord)
-					.collect(Collectors.toList());
+					.toList();
 		}
 
 		Map<String, Pair<Links, List<Clicks>>> linksAndClicks = new HashMap<>();
