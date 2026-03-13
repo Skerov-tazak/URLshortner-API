@@ -71,7 +71,6 @@ public class UsersController {
 	@PutMapping("/users/me/username")
 	@Operation(summary = "Update currently logged user's username")
 	public synchronized Users updateUsername(@RequestParam String newUsername) {
-		String currentUserName = usersService.getOrCreateUser().getPreferredUsername();
 		return usersService.updateUsername(newUsername);
 	}
 
