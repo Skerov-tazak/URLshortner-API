@@ -7,8 +7,7 @@ import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
-import java.util.List;
-import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Slf4j
 @Service
@@ -18,29 +17,23 @@ public class UsersService {
     private final UsersComponent usersComponent;
     private final UsersMapper usersMapper;
 
-    public List<Users> listAllUsers() {
+    public Stream<Users> listAllUsers() {
         return usersComponent
                 .listAll()
-                .stream()
-                .map(usersMapper::fromRecord)
-                .collect(Collectors.toList());
+                .map(usersMapper::fromRecord);
     }
 
-    public List<Users> readUsers(String email, String preferredUsername) {
+    public Stream<Users> readUsers(String email, String preferredUsername) {
         return usersComponent
                 .queryUsers(email, preferredUsername)
-                .stream()
-                .map(usersMapper::fromRecord)
-                .collect(Collectors.toList());
+                .map(usersMapper::fromRecord);
     }
 
     // Read users by preferred username
-    public List<Users> readUsersByPreferredUsername(String preferredUsername) {
+    public Stream<Users> readUsersByPreferredUsername(String preferredUsername) {
         return usersComponent
                 .queryUsersByPreferredUsername(preferredUsername)
-                .stream()
-                .map(usersMapper::fromRecord)
-                .collect(Collectors.toList());
+                .map(usersMapper::fromRecord);
     }
 
     public Users readUserByEmail(String email) {
@@ -53,7 +46,7 @@ public class UsersService {
 
     // Inserts a user to db taking data from authorisation token, returns new or existing record
     public Users getOrCreateUser() {
-        if (usersComponent.queryUsersByEmail_list(JwtUtils.currentEmail()).isEmpty()) {
+        if (usersComponent.queryUsersByEmail_list(JwtUtils.currentEmail()).findAny().isEmpty()) {
             if (usersComponent.insertUser(
                     JwtUtils.currentEmail(),
                     JwtUtils.currentSurname(),

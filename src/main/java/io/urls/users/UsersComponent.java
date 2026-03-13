@@ -2,11 +2,10 @@ package io.urls.users;
 
 import io.urls.model.tables.Users;
 import io.urls.model.tables.records.UsersRecord;
-import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Optional;
+import java.util.stream.Stream;
 import lombok.RequiredArgsConstructor;
 
-import org.jooq.Condition;
 import org.jooq.DSLContext;
 import org.springframework.stereotype.Component;
 
@@ -16,57 +15,49 @@ public class UsersComponent {
 
     private final DSLContext dsl;
 
-    public List<UsersRecord> listAll() {
+    public Stream<UsersRecord> listAll() {
         return dsl
                 .selectFrom(Users.USERS)
-                .fetch()
-                .sortAsc(Users.USERS.EMAIL)
-                .stream()
-                .collect(Collectors.toList());
+                .orderBy(Users.USERS.EMAIL)
+                .fetchStream();
     }
 
-    public List<UsersRecord> queryUsers(String email, String preferredUsername) {
+    public Stream<UsersRecord> queryUsers(String email, String preferredUsername) {
         return dsl
                 .selectFrom(Users.USERS)
                 .where(Users.USERS.EMAIL.eq(email))
                 .and(Users.USERS.PREFERRED_USERNAME.eq(preferredUsername))
-                .fetch()
-                .stream()
-                .collect(Collectors.toList());
+                .fetchStream();
     }
 
     // For the case when we need to check whether user exists
-    public List<UsersRecord> queryUsersByEmail_list(String email) {
+    public Stream<UsersRecord> queryUsersByEmail_list(String email) {
         return dsl
                 .selectFrom(Users.USERS)
                 .where(Users.USERS.EMAIL.eq(email))
-                .fetch()
-                .stream()
-                .collect(Collectors.toList());
+                .fetchStream();
     }
 
     // Singular return type since email is unique
     public UsersRecord queryUsersByEmail(String email) {
-        return queryUsersByEmail_list(email).get(0);
+        return dsl
+                .selectFrom(Users.USERS)
+                .where(Users.USERS.EMAIL.eq(email))
+                .fetchOne();
     }
 
-    public List<UsersRecord> queryUsersByPreferredUsername(String preferredUsername) {
+    public Stream<UsersRecord> queryUsersByPreferredUsername(String preferredUsername) {
         return dsl
                 .selectFrom(Users.USERS)
                 .where(Users.USERS.PREFERRED_USERNAME.eq(preferredUsername))
-                .fetch()
-                .stream()
-                .collect(Collectors.toList());
+                .fetchStream();
     }
 
     public UsersRecord readUserById(int id) {
         return dsl
                 .selectFrom(Users.USERS)
                 .where(Users.USERS.ID.eq(id))
-                .fetch()
-                .stream()
-                .collect(Collectors.toList())
-                .get(0);
+                .fetchOne();
     }
 
     public int insertUser(String email, String familyName, String givenName,

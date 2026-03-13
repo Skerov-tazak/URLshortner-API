@@ -20,12 +20,16 @@ import lombok.Data;
 * Built with Lombok @Data and @Builder for convenience.
 * */
 
+<<<<<<< HEAD
 
 >>>>>>> e97a7b8 (New database, better clicks)
+=======
+>>>>>>> b024f42 (Changed lists into streams, added custom link prefix)
 @Data
 @Builder
 @Schema(description = "Clicks")
 public class Clicks {
+<<<<<<< HEAD
 <<<<<<< HEAD
 
 =======
@@ -33,4 +37,9 @@ public class Clicks {
     private final int id;
     private final String shortUrl;
     private final LocalDateTime clickedAt;
+=======
+	private final int id;
+	private final String shortUrl;
+	private final LocalDateTime clickedAt;
+>>>>>>> b024f42 (Changed lists into streams, added custom link prefix)
 }

@@ -6,15 +6,16 @@ import lombok.Data;
 
 import java.util.List;
 
+// TODO: Consider Pagination
 @Data
 @Builder
 @Schema(description = "UserLinksSummary")
 public class UserLinksSummary {
-    private final int userId;
-    private final List<LinkForSummary> links;
+	private final int userId;
+	private final List<LinkForSummary> links;
 
-    public UserLinksSummary(int userId, List<LinkForSummary> links) {
-        this.userId = userId;
-        this.links = links;
-    }
+	public UserLinksSummary(int userId, List<LinkForSummary> links) {
+		this.userId = userId;
+		this.links = links;
+	}
 }

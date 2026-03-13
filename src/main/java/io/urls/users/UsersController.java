@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Tag(name = "Users", description = "Handle users")
 @RestController
@@ -26,24 +27,25 @@ public class UsersController {
     public List<Users> queryForUsers(@RequestParam(required = false) String email,
             @RequestParam(required = false) String preferredUsername) {
         if (email == null && preferredUsername == null) {
-            return usersService.listAllUsers();
+            return usersService.listAllUsers().collect(Collectors.toList());
         }
 
         if (email == null && preferredUsername != null) {
-            return usersService.readUsersByPreferredUsername(preferredUsername);
+            return usersService.readUsersByPreferredUsername(preferredUsername).collect(Collectors.toList());
         }
 
         if (email != null && preferredUsername == null) {
             // Explicit conversion to list since there can only be one record
             // with a given email
             try {
-                return List.of(usersService.readUserByEmail(email));
-            } catch (IndexOutOfBoundsException e) {
+                Users user = usersService.readUserByEmail(email);
+                return user != null ? List.of(user) : List.of();
+            } catch (Exception e) {
                 return List.of();
             }
         }
 
-        return usersService.readUsers(email, preferredUsername);
+        return usersService.readUsers(email, preferredUsername).collect(Collectors.toList());
 
     }
 

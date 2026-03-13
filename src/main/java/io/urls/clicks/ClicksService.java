@@ -63,9 +63,10 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class ClicksService {
 
-    private final ClicksComponent clicksComponent;
-    private final ClicksMapper clicksMapper;
+	private final ClicksComponent clicksComponent;
+	private final ClicksMapper clicksMapper;
 
+<<<<<<< HEAD
 <<<<<<< HEAD
     public List<Clicks> getAllClicks() {
         return clicksComponent
@@ -79,11 +80,18 @@ public class ClicksService {
                 .map(clicksMapper::fromRecord);
 >>>>>>> e97a7b8 (New database, better clicks)
     }
+=======
+	public Stream<Clicks> getAllClicks() {
+		return clicksComponent.streamAllClicks()
+				.map(clicksMapper::fromRecord);
+	}
+>>>>>>> b024f42 (Changed lists into streams, added custom link prefix)
 
-    public long getTotalClicksCount() {
-        return clicksComponent.getTotalClicksCount();
-    }
+	public long getTotalClicksCount() {
+		return clicksComponent.getTotalClicksCount();
+	}
 
+<<<<<<< HEAD
     public Map<Integer, Integer> getLastDayActivity(String shortUrl) {
 <<<<<<< HEAD
         List<ClicksRecord> allClicks = clicksComponent.getAllClicks();
@@ -129,32 +137,46 @@ public class ClicksService {
         Stream<ClicksRecord> clicks = shortUrl == null ?
             clicksComponent.streamClicksFromLastDay() :
             clicksComponent.streamClicksFromLastDayByUrl(shortUrl);
+=======
+	public Map<Integer, Integer> getLastDayActivity(String shortUrl) {
+		// Get raw click data from the last 24 hours
+		Stream<ClicksRecord> clicks = shortUrl == null ? clicksComponent.streamClicksFromLastDay()
+				: clicksComponent.streamClicksFromLastDayByUrl(shortUrl);
+>>>>>>> b024f42 (Changed lists into streams, added custom link prefix)
 
-        // Initialize map with all 24 hours set to 0
-        Map<Integer, Integer> activity = new HashMap<>();
-        for (int i = 0; i < 24; i++) {
-            activity.put(i, 0);
-        }
+		// Initialize map with all 24 hours set to 0
+		Map<Integer, Integer> activity = new HashMap<>();
+		for (int i = 0; i < 24; i++) {
+			activity.put(i, 0);
+		}
 
-        // Aggregate clicks by hour
-        clicks.forEach(record -> {
-            int hour = record.getClickedAt().getHour();
-            activity.put(hour, activity.get(hour) + 1);
-        });
+		// Aggregate clicks by hour
+		clicks.forEach(record -> {
+			int hour = record.getClickedAt().getHour();
+			activity.put(hour, activity.get(hour) + 1);
+		});
 
-        return activity;
-    }
+		return activity;
+	}
 
-    public Stream<Clicks> getClicksByShortUrl(String shortUrl) {
-        return clicksComponent
-                .streamClicksByShortUrl(shortUrl)
-                .map(clicksMapper::fromRecord);
-    }
+	public Stream<Clicks> getClicksByShortUrl(String shortUrl) {
+		return clicksComponent
+				.streamClicksByShortUrl(shortUrl)
+				.map(clicksMapper::fromRecord);
+	}
 
+<<<<<<< HEAD
     public void insertClick(String shortUrl) {
         if (clicksComponent.insertClick(shortUrl) != 1) {
 >>>>>>> e97a7b8 (New database, better clicks)
             throw new ResourceNotFoundException("Couldn't insert click");
         }
     }
+=======
+	public void insertClick(String shortUrl) {
+		if (clicksComponent.insertClick(shortUrl) != 1) {
+			throw new ResourceNotFoundException("Couldn't insert click");
+		}
+	}
+>>>>>>> b024f42 (Changed lists into streams, added custom link prefix)
 }

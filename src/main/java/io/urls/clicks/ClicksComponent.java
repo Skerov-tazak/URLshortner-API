@@ -13,7 +13,6 @@ import java.util.stream.Collectors;
 =======
 import java.util.stream.Stream;
 
-
 /*
 * 2M2S DOC©
 * ClicksComponent is a data access component for the Clicks table.
@@ -58,6 +57,7 @@ import java.util.stream.Stream;
 @RequiredArgsConstructor
 public class ClicksComponent {
 <<<<<<< HEAD
+<<<<<<< HEAD
 
     private final DSLContext dslContext;
 
@@ -70,8 +70,18 @@ public class ClicksComponent {
             .collect(Collectors.toList());
 =======
     private final DSLContext dslContext;
+=======
+	private final DSLContext dslContext;
+>>>>>>> b024f42 (Changed lists into streams, added custom link prefix)
 
+	public Stream<ClicksRecord> streamAllClicks() {
+		return dslContext
+				.selectFrom(Clicks.CLICKS)
+				.orderBy(Clicks.CLICKS.ID)
+				.fetchStream();
+	}
 
+<<<<<<< HEAD
     public Stream<ClicksRecord> streamAllClicks() {
         return dslContext
                 .selectFrom(Clicks.CLICKS)
@@ -139,4 +149,46 @@ public class ClicksComponent {
                 .fetchStream();
     }
 >>>>>>> e97a7b8 (New database, better clicks)
+=======
+	public long getTotalClicksCount() {
+		return dslContext
+				.selectCount()
+				.from(Clicks.CLICKS)
+				.fetchOne(0, long.class);
+	}
+
+	public Stream<ClicksRecord> streamClicksByShortUrl(String shortUrl) {
+		return dslContext
+				.selectFrom(Clicks.CLICKS)
+				.where(Clicks.CLICKS.SHORT_URL.eq(shortUrl))
+				.orderBy(Clicks.CLICKS.ID)
+				.fetchStream();
+	}
+
+	public int insertClick(String shortUrl) {
+		return dslContext.insertInto(Clicks.CLICKS)
+				.set(Clicks.CLICKS.SHORT_URL, shortUrl)
+				.set(Clicks.CLICKS.CLICKED_AT, LocalDateTime.now())
+				.execute();
+	}
+
+	public Stream<ClicksRecord> streamClicksFromLastDay() {
+		LocalDateTime twentyFourHoursAgo = LocalDateTime.now().minusHours(24);
+		return dslContext
+				.selectFrom(Clicks.CLICKS)
+				.where(Clicks.CLICKS.CLICKED_AT.gt(twentyFourHoursAgo))
+				.orderBy(Clicks.CLICKS.ID)
+				.fetchStream();
+	}
+
+	public Stream<ClicksRecord> streamClicksFromLastDayByUrl(String shortUrl) {
+		LocalDateTime twentyFourHoursAgo = LocalDateTime.now().minusHours(24);
+		return dslContext
+				.selectFrom(Clicks.CLICKS)
+				.where(Clicks.CLICKS.CLICKED_AT.gt(twentyFourHoursAgo))
+				.and(Clicks.CLICKS.SHORT_URL.eq(shortUrl))
+				.orderBy(Clicks.CLICKS.ID)
+				.fetchStream();
+	}
+>>>>>>> b024f42 (Changed lists into streams, added custom link prefix)
 }

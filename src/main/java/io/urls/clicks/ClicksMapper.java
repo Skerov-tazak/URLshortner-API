@@ -20,12 +20,12 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 public class ClicksMapper {
 
-    public Clicks fromRecord(ClicksRecord record) {
-        return Clicks
-                .builder()
-                .id(record.getId())
-                .shortUrl(record.getShortUrl())
-                .clickedAt(record.getClickedAt())
-                .build();
-    }
+	public Clicks fromRecord(ClicksRecord record) {
+		return Clicks
+				.builder()
+				.id(record.getId())
+				.shortUrl(record.getShortUrl())
+				.clickedAt(record.getClickedAt())
+				.build();
+	}
 }
