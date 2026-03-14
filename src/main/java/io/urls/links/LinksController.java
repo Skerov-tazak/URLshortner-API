@@ -117,7 +117,7 @@ public class LinksController {
 	public String submitUrl(
 			@RequestParam(value = "url") String url) {
 		synchronized (this) {
-			return linksService.getUserShortUrlFromLong(url)
+			return linksService.getUserRandomShortUrlFromLong(url)
 					.orElseGet(() -> linksService.shortenLongLinkAndInsert(url));
 		}
 	}

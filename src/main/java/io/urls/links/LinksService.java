@@ -6,9 +6,9 @@ import java.net.URL;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.regex.Pattern;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import io.urls.cache2M2S.Cache2M2S;
 import io.urls.links.user.summary.UserLinksSummary;
 import io.urls.model.enums.LinkType;
 import org.flywaydb.core.internal.util.Pair;
@@ -20,7 +20,6 @@ import io.urls.exception.InvalidRequestParamException;
 import io.urls.exception.ResourceAlreadyReservedException;
 import io.urls.exception.ResourceNotFoundException;
 import io.urls.model.tables.records.LinksRecord;
-import io.urls.users.UsersComponent;
 import io.urls.users.UsersService;
 import io.urls.utils.JwtUtils;
 import lombok.RequiredArgsConstructor;
@@ -30,69 +29,6 @@ import lombok.extern.slf4j.Slf4j;
  * 2M2S DOC©
  * LinksService is a service class for handling shortened links.
  * Orchestrates operations between the controller and data access layer.
- *
- * insertShortLink(String longUrl, String shortUrl, boolean overwrite, LinkType
- * type)
- * 
- * @params: longUrl, shortUrl, overwrite, type
- * @returns: String - final short URL.
- *
- *           changeShortUrl(String shortened, String wanted)
- * @params: shortened, wanted
- * @returns: boolean - true if successful.
- *
- *           shortenLongLinkAndInsert(String longUrl)
- * @params: longUrl
- * @returns: String - generated or existing short URL.
- *
- *           deleteUserLink(String url)
- * @params: url
- * @returns: boolean - true if deleted.
- *
- *           streamUsersLinksWithStats(String email)
- * @params: email
- * @returns: Stream<Links> - links with statistics.
- *
- *           getLongUrlFromShort(String shortUrl)
- * @params: shortUrl
- * @returns: Optional<String> - original long URL.
- *
- *           getUserShortUrlFromLong(String longUrl)
- * @params: longUrl
- * @returns: Optional<String> - current user's short URL.
- *
- *           getUserLongUrlFromShort(String shortUrl)
- * @params: shortUrl
- * @returns: Optional<String> - current user's long URL.
- *
- *           streamUsersLinks(String email)
- * @params: email
- * @returns: Stream<Links> - user's links.
- *
- *           getCurrentUsersLinksSummary()
- * @params: none
- * @returns: Optional<UserLinksSummary> - summary of user's links.
- *
- *           cleanupLinks()
- * @params: none
- * @returns: int - number of links deleted.
- *
- *           streamAllLinks()
- * @params: none
- * @returns: Stream<Links> - all links.
- *
- *           streamFilteredUserLinks(String url, String shortened)
- * @params: url, shortened
- * @returns: Stream<Links> - filtered links.
- *
- *           getUsersLinksAndClicks()
- * @params: none
- * @returns: Optional<Map<String, Pair<Links, List<Clicks>>>> - links and
- *           clicks.
- *
- *           getLinkStats(String shortUrl)
- * @params: shortUrl
- * @returns: Optional<LinkStatsDto> - statistics for a short link.
  */
 @Slf4j
 @Service
@@ -102,10 +38,9 @@ public class LinksService {
 	private final LinksComponent linksComponent;
 	private final LinksMapper linksMapper;
 	private final UsersService usersService;
-	private final UsersComponent usersComponent;
 	private final ClicksService clicksService;
-	private final LinksRandomGenerator randoGenerator;
-
+	private final LinksRandomGenerator randomGenerator;
+	private final Cache2M2S<String, String> cache = new Cache2M2S<>(100000);
 	// LEGACY LINKS ARE LENGTH 5 -- ALWAYS REMEMBER THIS
 	private static final int MAX_SHORT_URL_LENGTH = 340;
 
@@ -150,21 +85,27 @@ public class LinksService {
 			username = "u"; // Fallback if no username
 		}
 
-		String finalShortUrl = shortUrl;
 		if (type == LinkType.custom && !shortUrl.contains("/")) {
-			finalShortUrl = username + "/" + shortUrl;
+			shortUrl = username + "/" + shortUrl;
 		}
 
-		if (finalShortUrl.length() > MAX_SHORT_URL_LENGTH) {
+		if (shortUrl.length() > MAX_SHORT_URL_LENGTH) {
 			throw new InvalidRequestParamException(
 					"Shortened links cannot be longer than " + MAX_SHORT_URL_LENGTH + " characters");
 		}
 
 		synchronized (this) {
-			// TODO: Consider performance impact of this
-			Optional<LinksRecord> record = linksComponent.getLongUrlFromShort(finalShortUrl);
+			// TODO: Consider performance impact of this, Consider why overwrite flag exists
+
+			// First check if cache has this record already
+			Optional<String> record = Optional.ofNullable(cache.get(shortUrl));
+			if(record.isEmpty()) {
+				record = linksComponent
+						.getLongUrlFromShort(shortUrl)
+						.map(linksMapper::longUrlFromRecord);
+			}
 			if (record.isPresent()) {
-				String oldUrl = record.get().getLongUrl();
+				String oldUrl = record.get();
 				if (oldUrl.equals(longUrl)) { // 'longUrl' is equal to previous link under 'shortUrl'
 					throw new ResourceAlreadyReservedException(
 							"Proper url is already assigned to given short link");
@@ -173,16 +114,23 @@ public class LinksService {
 							"Short link is already assigned to another url. If you want to change it, please enable overwrite");
 				}
 				// 'longUrl' isn't equal to previous link but overwrite is enabled.
-				if (linksComponent.deleteLink(record.get().getId()) != 1)
+				if (linksComponent.deleteUserLink(record.get(), currentUser.getId()) != 1)
 					throw new ResourceNotFoundException("Previous link could not be deleted");
+				} else {
+					// Remove old record from cache
+					cache.remove(shortUrl);
+				}
 			}
 			int user = currentUser.getId();
-			if (linksComponent.putLink(finalShortUrl, longUrl, user, type) != 1) {
+
+			if (linksComponent.putLink(shortUrl, longUrl, user, type) != 1) {
 				throw new ResourceAlreadyReservedException("Short link denied when put into db");
 			}
-			return finalShortUrl;
+			// Add record to cache if no errors
+			cache.put(shortUrl, longUrl);
+			return shortUrl;
 		}
-	}
+
 
 	/**
 	 * Renames a short link. Changes type to 'custom' and adds username prefix.
@@ -230,10 +178,14 @@ public class LinksService {
 		if (linksComponent.deleteLink(shortenedId) != 1) {
 			throw new ResourceNotFoundException("Link could not be deleted");
 		}
+		// Remove old link from cache
+		cache.remove(shortened);
 
 		if (linksComponent.putLink(finalWanted, longUrl, user, LinkType.custom) != 1) {
 			throw new ResourceAlreadyReservedException("Wanted short url denied when put into db");
 		}
+		// Add new record to cache
+		cache.put(finalWanted, longUrl);
 
 		return true;
 	}
@@ -247,24 +199,21 @@ public class LinksService {
 	 * @return The generated or existing short URL.
 	 */
 	public String shortenLongLinkAndInsert(String longUrl) {
-		int userId;
-		try {
-			userId = usersService.getOrCreateUser().getId();
+
+		try{
+			String email = JwtUtils.currentEmail();
+			usersService.readUserByEmail(email);
 		} catch (IndexOutOfBoundsException e) {
 			throw new ResourceNotFoundException("User is not registered");
 		}
-
-		// Optimal Index Query Checks if this long link had already been shortened
-		Optional<LinksRecord> existing = linksComponent.getUserRandomShortUrlFromLong(longUrl, userId);
-		if (existing.isPresent()) {
-			return existing.get().getShortUrl();
-		}
-
-		String result;
-
+		/*
+			We do not need to check if the URL had already been shortened - LinkController asks
+			"getUserRandomShortUrlFromLong" already
+		*/
 		// Perform a collision check even if the generator claims uniqueness
+		String result;
 		do {
-			result = randoGenerator.generateRandomShortURL();
+			result = randomGenerator.generateRandomShortURL();
 		} while (linksComponent.getLongUrlFromShort(result).isPresent());
 
 		if (result.isEmpty())
@@ -289,7 +238,12 @@ public class LinksService {
 			return false;
 		}
 
-		return linksComponent.deleteUserLink(url, userId) > 0;
+		if(linksComponent.deleteUserLink(url, userId) > 0) {
+			cache.remove(url);
+			return true;
+		} else {
+			return false;
+		}
 	}
 
 	/**
@@ -320,9 +274,18 @@ public class LinksService {
 	 * @return An Optional containing the long URL if found.
 	 */
 	public Optional<String> getLongUrlFromShort(String shortUrl) {
-		return linksComponent
-				.getLongUrlFromShort(shortUrl)
-				.map(linksMapper::longUrlFromRecord);
+		// DO NOT ADD USER IDENTIFICATION HERE - THIS IS CALLED BY REDIRECT AND
+		// MUST WORK EVEN FOR UNREGISTERED USERS!
+
+		Optional<String> longLink = Optional.ofNullable(cache.get(shortUrl));
+		if(longLink.isEmpty()) {
+			longLink = linksComponent
+					.getLongUrlFromShort(shortUrl)
+					.map(linksMapper::longUrlFromRecord);
+			if(longLink.isPresent())
+				cache.put(shortUrl, longLink.get());
+		}
+		return longLink;
 	}
 
 	/**
@@ -331,7 +294,7 @@ public class LinksService {
 	 * @param longUrl The original URL.
 	 * @return An Optional containing the short URL if found.
 	 */
-	public Optional<String> getUserShortUrlFromLong(String longUrl) {
+	public Optional<String> getUserRandomShortUrlFromLong(String longUrl) {
 		// String email = JwtUtils.currentEmail();
 		int userId;
 		try {
@@ -343,7 +306,7 @@ public class LinksService {
 		}
 
 		return linksComponent
-				.getUserShortUrlFromLong(longUrl, userId)
+				.getUserRandomShortUrlFromLong(longUrl, userId)
 				.map(linksMapper::shortUrlFromRecord);
 	}
 
@@ -354,17 +317,16 @@ public class LinksService {
 	 * @return An Optional containing the long URL if found.
 	 */
 	public Optional<String> getUserLongUrlFromShort(String shortUrl) {
-		String email = JwtUtils.currentEmail();
-		int userId;
-		try {
-			userId = usersService.readUserByEmail(email).getId();
-		} catch (IndexOutOfBoundsException e) {
-			// This is thrown when there is no user with the provided email address.
-			return Optional.empty();
-		}
 
+		int userID;
+		try {
+			String email = JwtUtils.currentEmail();
+			userID = usersService.readUserByEmail(email).getId();
+		} catch (IndexOutOfBoundsException e) {
+			throw new IllegalCallerException("User is not registered");
+		}
 		return linksComponent
-				.getUserLongUrlFromShort(shortUrl, userId)
+				.getUserLongUrlFromShort(shortUrl, userID)
 				.map(linksMapper::longUrlFromRecord);
 	}
 

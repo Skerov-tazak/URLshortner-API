@@ -60,6 +60,19 @@ public class LinksComponent {
 				.where(Links.LINKS.SHORT_URL.eq(shortUrl))
 				.fetchOptional();
 	}
+	/**
+	 * Retrieves a link record by its short URL and only search one users links.
+	 *
+	 * @param shortUrl The short identifier.
+	 * @return An Optional containing the LinksRecord.
+	 */
+	public Optional<LinksRecord> getUserLongUrlFromShort(String shortUrl, int userID) {
+		return create
+				.selectFrom(Links.LINKS)
+				.where(Links.LINKS.SHORT_URL.eq(shortUrl))
+				.and(Links.LINKS.USER_ID.eq(userID))
+				.fetchOptional();
+	}
 
 	/**
 	 * Retrieves all link records in the database, sorted by ID.
@@ -82,8 +95,9 @@ public class LinksComponent {
 	 * @return The LinksRecord.
 	 * @throws IndexOutOfBoundsException if the link is not found.
 	 */
-	// Singular return type since no one can have multiple short urls that are
-	// equal to one another
+	// Singular return type since no two shortUrls can be equal
+	// This is necessary for one simple reason - when we want to check if this user has a URL and return
+	// it immediately
 	public LinksRecord getLinksByUserAndShortUrl(int userId, String shortUrl) {
 		return create
 				.selectFrom(Links.LINKS)
@@ -126,37 +140,6 @@ public class LinksComponent {
 				.set(Links.LINKS.USER_ID, userId)
 				.set(Links.LINKS.STATUS, status)
 				.execute();
-	}
-
-	/**
-	 * Retrieves a user's long URL mapping for a specific short identifier.
-	 *
-	 * @param shortUrl The short identifier.
-	 * @param userId   The user's ID.
-	 * @return An Optional containing the LinksRecord.
-	 */
-	public Optional<LinksRecord> getUserLongUrlFromShort(String shortUrl, int userId) {
-		return create
-				.selectFrom(Links.LINKS)
-				.where(Links.LINKS.SHORT_URL.eq(shortUrl))
-				.and(Links.LINKS.USER_ID.eq(userId))
-				.fetchOptional();
-	}
-
-	/**
-	 * Retrieves any short URL mapping for a user given a long URL.
-	 *
-	 * @param longUrl The original long URL.
-	 * @param userId  The user's ID.
-	 * @return An Optional containing the LinksRecord.
-	 */
-	public Optional<LinksRecord> getUserShortUrlFromLong(String longUrl, int userId) {
-		return create
-				.selectFrom(Links.LINKS)
-				.where(Links.LINKS.LONG_URL.eq(longUrl))
-				.and(Links.LINKS.USER_ID.eq(userId))
-				.limit(1)
-				.fetchOptional();
 	}
 
 	/**
