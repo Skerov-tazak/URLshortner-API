@@ -1,5 +1,4 @@
 package io.urls.cache2M2S;
-import jdk.internal.vm.annotation.Contended;
 
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReferenceArray;
@@ -33,14 +32,12 @@ class Buffer<K, V> {
     /**
      * The index for the next write operation. Padded to prevent false sharing.
      */
-    @Contended
     private final AtomicLong writeIndex = new AtomicLong(0);
 
     /**
      * The index for the next read operation. Volatile to ensure visibility to producer threads.
      * Padded to prevent false sharing.
      */
-    @Contended
     private volatile long readIndex = 0;
 
     /**
