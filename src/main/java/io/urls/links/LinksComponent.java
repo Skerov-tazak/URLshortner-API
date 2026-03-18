@@ -195,16 +195,18 @@ public class LinksComponent {
 	 * Deletes all links for a user that have no associated clicks.
 	 *
 	 * @param userId The user's ID.
-	 * @return The number of records deleted.
+	 * @return A stream of deleted LinksRecord objects.
 	 */
-	public int deleteUserLinksWithZeroClicks(int userId) {
+	public Stream<LinksRecord> deleteUserLinksWithZeroClicks(int userId) {
 		return create
 				.deleteFrom(Links.LINKS)
 				.whereNotExists(
 						create.selectFrom(Clicks.CLICKS)
 								.where(Clicks.CLICKS.SHORT_URL.eq(Links.LINKS.SHORT_URL)))
 				.and(Links.LINKS.USER_ID.eq(userId))
-				.execute();
+				.returning()
+				.fetch()
+				.stream();
 	}
 
 	/**

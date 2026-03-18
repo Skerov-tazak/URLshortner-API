@@ -129,7 +129,6 @@ public class LinksServiceTest {
     void shortenLongLinkAndInsert_shouldGenerateShortUrl() {
         // Arrange
         when(usersService.getOrCreateUser()).thenReturn(user);
-        when(linksComponent.getUserRandomShortUrlFromLong(anyString(), eq(1))).thenReturn(Optional.empty());
         when(randoGenerator.generateRandomShortURL()).thenReturn("rand1");
         when(linksComponent.getLongUrlFromShort(anyString())).thenReturn(Optional.empty());
         when(linksComponent.putLink(anyString(), eq("https://example.com"), eq(1), eq(LinkType.random))).thenReturn(1);
@@ -186,13 +185,19 @@ public class LinksServiceTest {
             // Arrange
             jwtUtils.when(JwtUtils::currentEmail).thenReturn("test@example.com");
             when(usersService.readUserByEmail("test@example.com")).thenReturn(user);
-            when(linksComponent.deleteUserLinksWithZeroClicks(1)).thenReturn(3);
+            
+            LinksRecord r1 = new LinksRecord();
+            r1.setShortUrl("short1");
+            LinksRecord r2 = new LinksRecord();
+            r2.setShortUrl("short2");
+            
+            when(linksComponent.deleteUserLinksWithZeroClicks(1)).thenReturn(Stream.of(r1, r2));
 
             // Act
             int result = linksService.cleanupLinks();
 
             // Assert
-            assertEquals(3, result);
+            assertEquals(2, result);
             verify(usersService).readUserByEmail("test@example.com");
             verify(linksComponent).deleteUserLinksWithZeroClicks(1);
         }

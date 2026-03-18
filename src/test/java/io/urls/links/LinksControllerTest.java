@@ -23,6 +23,7 @@ import java.util.stream.Stream;
 
 import static org.hamcrest.Matchers.*;
 import static org.mockito.Mockito.*;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
@@ -178,5 +179,21 @@ public class LinksControllerTest {
                 .andExpect(status().isNotFound());
 
         verify(linksService).getUserLongUrlFromShort(shortUrl);
+    }
+
+    @Test
+    @WithMockUser
+    void cleanupLinks_shouldReturnCount() throws Exception {
+        // Arrange
+        when(linksService.cleanupLinks()).thenReturn(5);
+
+        // Act & Assert
+        mockMvc.perform(delete("/cleanup_links")
+                .with(csrf())
+                .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isOk())
+                .andExpect(content().string("5"));
+
+        verify(linksService).cleanupLinks();
     }
 }

@@ -99,7 +99,7 @@ public class LinksService {
 
 			// First check if cache has this record already
 			Optional<String> record = Optional.ofNullable(cache.get(shortUrl));
-			if(record.isEmpty()) {
+			if (record.isEmpty()) {
 				record = linksComponent
 						.getLongUrlFromShort(shortUrl)
 						.map(linksMapper::longUrlFromRecord);
@@ -114,23 +114,24 @@ public class LinksService {
 							"Short link is already assigned to another url. If you want to change it, please enable overwrite");
 				}
 				// 'longUrl' isn't equal to previous link but overwrite is enabled.
-				if (linksComponent.deleteUserLink(record.get(), currentUser.getId()) != 1)
+				if (linksComponent.deleteUserLink(record.get(), currentUser.getId()) != 1) {
 					throw new ResourceNotFoundException("Previous link could not be deleted");
 				} else {
 					// Remove old record from cache
 					cache.remove(shortUrl);
 				}
 			}
-			int user = currentUser.getId();
-
-			if (linksComponent.putLink(shortUrl, longUrl, user, type) != 1) {
-				throw new ResourceAlreadyReservedException("Short link denied when put into db");
-			}
-			// Add record to cache if no errors
-			cache.put(shortUrl, longUrl);
-			return shortUrl;
 		}
 
+		int user = currentUser.getId();
+
+		if (linksComponent.putLink(shortUrl, longUrl, user, type) != 1) {
+			throw new ResourceAlreadyReservedException("Short link denied when put into db");
+		}
+		// Add record to cache if no errors
+		cache.put(shortUrl, longUrl);
+		return shortUrl;
+	}
 
 	/**
 	 * Renames a short link. Changes type to 'custom' and adds username prefix.
@@ -200,21 +201,16 @@ public class LinksService {
 	 */
 	public String shortenLongLinkAndInsert(String longUrl) {
 
-		try{
-			String email = JwtUtils.currentEmail();
-			usersService.readUserByEmail(email);
-		} catch (IndexOutOfBoundsException e) {
-			throw new ResourceNotFoundException("User is not registered");
-		}
 		/*
-			We do not need to check if the URL had already been shortened - LinkController asks
-			"getUserRandomShortUrlFromLong" already
-		*/
+		 * We do not need to check if the URL had already been shortened -
+		 * LinkController asks
+		 * "getUserRandomShortUrlFromLong" already
+		 */
 		// Perform a collision check even if the generator claims uniqueness
 		String result;
 		do {
 			result = randomGenerator.generateRandomShortURL();
-		} while (linksComponent.getLongUrlFromShort(result).isPresent());
+		} while (getLongUrlFromShort(result).isPresent());
 
 		if (result.isEmpty())
 			throw new ResourceAlreadyReservedException("No free shortcuts");
@@ -238,7 +234,7 @@ public class LinksService {
 			return false;
 		}
 
-		if(linksComponent.deleteUserLink(url, userId) > 0) {
+		if (linksComponent.deleteUserLink(url, userId) > 0) {
 			cache.remove(url);
 			return true;
 		} else {
@@ -278,11 +274,11 @@ public class LinksService {
 		// MUST WORK EVEN FOR UNREGISTERED USERS!
 
 		Optional<String> longLink = Optional.ofNullable(cache.get(shortUrl));
-		if(longLink.isEmpty()) {
+		if (longLink.isEmpty()) {
 			longLink = linksComponent
 					.getLongUrlFromShort(shortUrl)
 					.map(linksMapper::longUrlFromRecord);
-			if(longLink.isPresent())
+			if (longLink.isPresent())
 				cache.put(shortUrl, longLink.get());
 		}
 		return longLink;
@@ -374,8 +370,26 @@ public class LinksService {
 	 * @return The number of links deleted.
 	 */
 	public int cleanupLinks() {
-		return linksComponent
-				.deleteUserLinksWithZeroClicks(usersService.readUserByEmail(JwtUtils.currentEmail()).getId());
+		int userId;
+		try {
+			userId = usersService.readUserByEmail(JwtUtils.currentEmail()).getId();
+		} catch (Exception e) {
+			log.error("User not found for link cleanup", e);
+			return 0;
+		}
+
+		try (Stream<LinksRecord> deletedLinks = linksComponent.deleteUserLinksWithZeroClicks(userId)) {
+			return (int) deletedLinks.peek(record -> {
+				try {
+					cache.remove(record.getShortUrl());
+				} catch (Exception e) {
+					log.error("Failed to remove short URL from cache during cleanup: {}", record.getShortUrl(), e);
+				}
+			}).count();
+		} catch (Exception e) {
+			log.error("Failed to perform links cleanup", e);
+			return 0;
+		}
 	}
 
 	/**

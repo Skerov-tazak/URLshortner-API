@@ -87,7 +87,6 @@ public class UsersComponent {
 	}
 
 	public int updateUsername(int userId, String newUsername) {
-		System.out.println("USER " + userId + " PROCEDDING TO: " + newUsername);
 		return dsl
 				.update(Users.USERS)
 				.set(Users.USERS.PREFERRED_USERNAME, newUsername)

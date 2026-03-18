@@ -204,4 +204,36 @@ public class LinksComponentTest {
         assertEquals(1, rowsAffected);
         verify(create).deleteFrom(io.urls.model.tables.Links.LINKS);
     }
+
+    @Test
+    void deleteUserLinksWithZeroClicks_shouldReturnStreamOfDeletedRecords() {
+        // Arrange
+        org.jooq.DeleteUsingStep<LinksRecord> deleteUsingStep = mock(org.jooq.DeleteUsingStep.class);
+        org.jooq.DeleteConditionStep<LinksRecord> deleteConditionStep = mock(org.jooq.DeleteConditionStep.class);
+        org.jooq.DeleteResultStep<LinksRecord> deleteResultStep = mock(org.jooq.DeleteResultStep.class);
+
+        // Mock for the inner SELECT used in whereNotExists
+        SelectWhereStep<io.urls.model.tables.records.ClicksRecord> selectWhereStepClicks = mock(SelectWhereStep.class);
+        SelectConditionStep<io.urls.model.tables.records.ClicksRecord> selectConditionStepClicks = mock(SelectConditionStep.class);
+
+        when(create.selectFrom(io.urls.model.tables.Clicks.CLICKS)).thenReturn(selectWhereStepClicks);
+        when(selectWhereStepClicks.where(any(org.jooq.Condition.class))).thenReturn(selectConditionStepClicks);
+
+        when(create.deleteFrom(io.urls.model.tables.Links.LINKS)).thenReturn(deleteUsingStep);
+        when(deleteUsingStep.whereNotExists(any(org.jooq.Select.class))).thenReturn(deleteConditionStep);
+        when(deleteConditionStep.and(io.urls.model.tables.Links.LINKS.USER_ID.eq(userId))).thenReturn(deleteConditionStep);
+        when(deleteConditionStep.returning()).thenReturn(deleteResultStep);
+        when(deleteResultStep.fetch()).thenReturn(result);
+        when(result.stream()).thenReturn(Stream.of(linksRecord));
+
+        // Act
+        Stream<LinksRecord> deletedStream = linksComponent.deleteUserLinksWithZeroClicks(userId);
+        List<LinksRecord> deletedList = deletedStream.toList();
+
+        // Assert
+        assertEquals(1, deletedList.size());
+        assertEquals(linksRecord, deletedList.get(0));
+        verify(create).deleteFrom(io.urls.model.tables.Links.LINKS);
+        verify(deleteConditionStep).returning();
+    }
 }

@@ -92,7 +92,7 @@ public class LinksController {
 	/**
 	 * Filters the user's own links based on provided search criteria.
 	 *
-	 * @param url Long URL filter (optional).
+	 * @param url       Long URL filter (optional).
 	 * @param shortened Short URL filter (optional).
 	 * @return List of filtered links.
 	 */
@@ -107,7 +107,8 @@ public class LinksController {
 	}
 
 	/**
-	 * Submits a long URL to be shortened. Returns existing random short URL if it exists for the user.
+	 * Submits a long URL to be shortened. Returns existing random short URL if it
+	 * exists for the user.
 	 *
 	 * @param url The original long URL.
 	 * @return The generated short identifier.
@@ -123,7 +124,8 @@ public class LinksController {
 	}
 
 	/**
-	 * Resolves a short URL to a long URL, searching only within the current user's links.
+	 * Resolves a short URL to a long URL, searching only within the current user's
+	 * links.
 	 *
 	 * @param url The short identifier.
 	 * @return The long URL string.
@@ -179,7 +181,7 @@ public class LinksController {
 	 * Renames an existing short URL identifier for the current user.
 	 *
 	 * @param shortened The current identifier.
-	 * @param wanted The new desired identifier.
+	 * @param wanted    The new desired identifier.
 	 * @return true if successful.
 	 */
 	@PutMapping("/link")
@@ -195,7 +197,7 @@ public class LinksController {
 	/**
 	 * Manually submits a custom short URL mapping.
 	 *
-	 * @param url Original URL.
+	 * @param url       Original URL.
 	 * @param shortened Desired short identifier.
 	 * @param overwrite Whether to overwrite existing mapping.
 	 * @return The used short URL.
