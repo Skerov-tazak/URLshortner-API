@@ -60,6 +60,7 @@ public class LinksComponent {
 				.where(Links.LINKS.SHORT_URL.eq(shortUrl))
 				.fetchOptional();
 	}
+
 	/**
 	 * Retrieves a link record by its short URL and only search one users links.
 	 *
@@ -96,7 +97,8 @@ public class LinksComponent {
 	 * @throws IndexOutOfBoundsException if the link is not found.
 	 */
 	// Singular return type since no two shortUrls can be equal
-	// This is necessary for one simple reason - when we want to check if this user has a URL and return
+	// This is necessary for one simple reason - when we want to check if this user
+	// has a URL and return
 	// it immediately
 	public LinksRecord getLinksByUserAndShortUrl(int userId, String shortUrl) {
 		return create
